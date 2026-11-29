@@ -22,6 +22,8 @@
 #include <boost/move/move.hpp>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/core/no_exceptions_support.hpp>
+#include <boost/core/enable_if.hpp>
+#include <boost/type_traits/is_same.hpp>
 #include <iterator>
 
 // Silence MS /W4 warnings like C4913:
@@ -234,15 +236,25 @@ struct iterator
 
 // Construction & assignment
 
-    // Default copy constructor.
-
     //! Default constructor.
     iterator() : m_buff(0), m_it(0) {}
 
+    //! Converting constructor (from a non-const to a const iterator).
+    /*!
+        \note A template, so that it is never the copy constructor (for the non-const iterator
+              <code>nonconst_self</code> is the iterator itself).
+    */
+    template <class OtherTraits>
+    iterator(const iterator<Buff, OtherTraits>& it,
+        typename enable_if_c<is_same<OtherTraits, typename Traits::nonconst_self>::value
+            && !is_same<OtherTraits, Traits>::value, int>::type = 0)
 #if BOOST_CB_ENABLE_DEBUG
+    : debug_iterator_base(it), m_buff(it.m_buff), m_it(it.m_it) {}
+#else
+    : m_buff(it.m_buff), m_it(it.m_it) {}
+#endif
 
-    //! Copy constructor (used for converting from a non-const to a const iterator).
-    iterator(const nonconst_self& it) : debug_iterator_base(it), m_buff(it.m_buff), m_it(it.m_it) {}
+#if BOOST_CB_ENABLE_DEBUG
 
     //! Internal constructor.
     /*!
@@ -252,16 +264,22 @@ struct iterator
 
 #else
 
-    iterator(const nonconst_self& it) : m_buff(it.m_buff), m_it(it.m_it) {}
-
     iterator(const Buff* cb, const pointer p) : m_buff(cb), m_it(p) {}
 
 #endif // #if BOOST_CB_ENABLE_DEBUG
 
-    //! Assign operator.
+    //! Copy constructor and assign operator.
 #if !defined(BOOST_NO_CXX11_DEFAULTED_FUNCTIONS)
+    iterator(const iterator&) = default;
     iterator& operator=(const iterator&) = default;
 #else
+    iterator(const iterator& it)
+#if BOOST_CB_ENABLE_DEBUG
+    : debug_iterator_base(it), m_buff(it.m_buff), m_it(it.m_it) {}
+#else
+    : m_buff(it.m_buff), m_it(it.m_it) {}
+#endif
+
     iterator& operator=(const iterator& it) {
         if (this == &it)
             return *this;
