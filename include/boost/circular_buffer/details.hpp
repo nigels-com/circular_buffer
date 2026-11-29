@@ -16,13 +16,14 @@
     #pragma once
 #endif
 
+#include <boost/config.hpp>
 #include <boost/throw_exception.hpp>
 #include <boost/core/allocator_access.hpp>
 #include <boost/core/pointer_traits.hpp>
-#include <boost/move/move.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/core/no_exceptions_support.hpp>
 #include <iterator>
+#include <type_traits>
+#include <utility>
 
 // Silence MS /W4 warnings like C4913:
 // "user defined binary operator ',' exists but no overload could convert all operands, default built-in binary operator ',' used"
@@ -55,14 +56,14 @@ ForwardIterator uninitialized_move_if_noexcept(InputIterator first, InputIterato
 template <class Alloc>
 struct const_traits {
     // Basic types
-    typedef typename Alloc::value_type value_type;
-    typedef typename boost::allocator_const_pointer<Alloc>::type pointer;
-    typedef const value_type& reference;
-    typedef typename boost::allocator_size_type<Alloc>::type size_type;
-    typedef typename boost::allocator_difference_type<Alloc>::type difference_type;
+    using value_type = typename Alloc::value_type;
+    using pointer = typename boost::allocator_const_pointer<Alloc>::type;
+    using reference = const value_type&;
+    using size_type = typename boost::allocator_size_type<Alloc>::type;
+    using difference_type = typename boost::allocator_difference_type<Alloc>::type;
 
     // Non-const traits
-    typedef nonconst_traits<Alloc> nonconst_self;
+    using nonconst_self = nonconst_traits<Alloc>;
 };
 
 /*!
@@ -72,14 +73,14 @@ struct const_traits {
 template <class Alloc>
 struct nonconst_traits {
     // Basic types
-    typedef typename Alloc::value_type value_type;
-    typedef typename boost::allocator_pointer<Alloc>::type pointer;
-    typedef value_type& reference;
-    typedef typename boost::allocator_size_type<Alloc>::type size_type;
-    typedef typename boost::allocator_difference_type<Alloc>::type difference_type;
+    using value_type = typename Alloc::value_type;
+    using pointer = typename boost::allocator_pointer<Alloc>::type;
+    using reference = value_type&;
+    using size_type = typename boost::allocator_size_type<Alloc>::type;
+    using difference_type = typename boost::allocator_difference_type<Alloc>::type;
 
     // Non-const traits
-    typedef nonconst_traits<Alloc> nonconst_self;
+    using nonconst_self = nonconst_traits<Alloc>;
 };
 
 /*!
@@ -91,8 +92,7 @@ struct iterator_wrapper {
     mutable Iterator m_it;
     explicit iterator_wrapper(Iterator it) : m_it(it) {}
     Iterator operator () () const { return m_it++; }
-private:
-    iterator_wrapper<Iterator>& operator = (const iterator_wrapper<Iterator>&); // do not generate
+    iterator_wrapper<Iterator>& operator=(const iterator_wrapper<Iterator>&) = delete;
 };
 
 /*!
@@ -104,8 +104,7 @@ struct item_wrapper {
     Value m_item;
     explicit item_wrapper(Value item) : m_item(item) {}
     Pointer operator () () const { return &m_item; }
-private:
-    item_wrapper<Pointer, Value>& operator = (const item_wrapper<Pointer, Value>&); // do not generate
+    item_wrapper<Pointer, Value>& operator=(const item_wrapper<Pointer, Value>&) = delete;
 };
 
 /*!
@@ -114,7 +113,7 @@ private:
 */
 template <class Value, class Alloc>
 struct assign_n {
-    typedef typename boost::allocator_size_type<Alloc>::type size_type;
+    using size_type = typename boost::allocator_size_type<Alloc>::type;
     size_type m_n;
     Value m_item;
     Alloc& m_alloc;
@@ -123,8 +122,7 @@ struct assign_n {
     void operator () (Pointer p) const {
         uninitialized_fill_n_with_alloc(p, m_n, m_item, m_alloc);
     }
-private:
-    assign_n<Value, Alloc>& operator = (const assign_n<Value, Alloc>&); // do not generate
+    assign_n<Value, Alloc>& operator=(const assign_n<Value, Alloc>&) = delete;
 };
 
 /*!
@@ -167,7 +165,7 @@ class capacity_control {
 public:
 
     //! Constructor.
-    capacity_control(Size buffer_capacity, Size min_buffer_capacity = 0)
+    BOOST_CXX14_CONSTEXPR capacity_control(Size buffer_capacity, Size min_buffer_capacity = 0)
     : m_capacity(buffer_capacity), m_min_capacity(min_buffer_capacity)
     { // Check for capacity lower than min_capacity.
         BOOST_CB_ASSERT(buffer_capacity >= min_buffer_capacity);
@@ -178,13 +176,13 @@ public:
     // Default assign operator.
 
     //! Get the capacity of the space optimized circular buffer.
-    Size capacity() const { return m_capacity; }
+    constexpr Size capacity() const { return m_capacity; }
 
     //! Get the minimal capacity of the space optimized circular buffer.
-    Size min_capacity() const { return m_min_capacity; }
+    constexpr Size min_capacity() const { return m_min_capacity; }
 
     //! Size operator - returns the capacity of the space optimized circular buffer.
-    operator Size() const { return m_capacity; }
+    constexpr operator Size() const { return m_capacity; }
 };
 
 /*!
@@ -204,25 +202,25 @@ struct iterator
 // Helper types
 
     //! Non-const iterator.
-    typedef iterator<Buff, typename Traits::nonconst_self> nonconst_self;
+    using nonconst_self = iterator<Buff, typename Traits::nonconst_self>;
 
 // Basic types
-    typedef std::random_access_iterator_tag iterator_category;
+    using iterator_category = std::random_access_iterator_tag;
 
     //! The type of the elements stored in the circular buffer.
-    typedef typename Traits::value_type value_type;
+    using value_type = typename Traits::value_type;
 
     //! Pointer to the element.
-    typedef typename Traits::pointer pointer;
+    using pointer = typename Traits::pointer;
 
     //! Reference to the element.
-    typedef typename Traits::reference reference;
+    using reference = typename Traits::reference;
 
     //! Size type.
-    typedef typename Traits::size_type size_type;
+    using size_type = typename Traits::size_type;
 
     //! Difference type.
-    typedef typename Traits::difference_type difference_type;
+    using difference_type = typename Traits::difference_type;
 
 // Member variables
 
@@ -237,7 +235,7 @@ struct iterator
     // Default copy constructor.
 
     //! Default constructor.
-    iterator() : m_buff(0), m_it(0) {}
+    iterator() : m_buff(nullptr), m_it(nullptr) {}
 
 #if BOOST_CB_ENABLE_DEBUG
 
@@ -259,27 +257,14 @@ struct iterator
 #endif // #if BOOST_CB_ENABLE_DEBUG
 
     //! Assign operator.
-#if !defined(BOOST_NO_CXX11_DEFAULTED_FUNCTIONS)
     iterator& operator=(const iterator&) = default;
-#else
-    iterator& operator=(const iterator& it) {
-        if (this == &it)
-            return *this;
-#if BOOST_CB_ENABLE_DEBUG
-        debug_iterator_base::operator =(it);
-#endif // #if BOOST_CB_ENABLE_DEBUG
-        m_buff = it.m_buff;
-        m_it = it.m_it;
-        return *this;
-    }
-#endif
 
 // Random access iterator methods
 
     //! Dereferencing operator.
     reference operator * () const {
         BOOST_CB_ASSERT(is_valid(m_buff)); // check for uninitialized or invalidated iterator
-        BOOST_CB_ASSERT(m_it != 0);        // check for iterator pointing to end()
+        BOOST_CB_ASSERT(m_it != nullptr);        // check for iterator pointing to end()
         return *m_it;
     }
 
@@ -297,10 +282,10 @@ struct iterator
     //! Increment operator (prefix).
     iterator& operator ++ () {
         BOOST_CB_ASSERT(is_valid(m_buff)); // check for uninitialized or invalidated iterator
-        BOOST_CB_ASSERT(m_it != 0);        // check for iterator pointing to end()
+        BOOST_CB_ASSERT(m_it != nullptr);        // check for iterator pointing to end()
         m_buff->increment(m_it);
         if (m_it == m_buff->m_last)
-            m_it = 0;
+            m_it = nullptr;
         return *this;
     }
 
@@ -315,7 +300,7 @@ struct iterator
     iterator& operator -- () {
         BOOST_CB_ASSERT(is_valid(m_buff));        // check for uninitialized or invalidated iterator
         BOOST_CB_ASSERT(m_it != m_buff->m_first); // check for iterator pointing to begin()
-        if (m_it == 0)
+        if (m_it == nullptr)
             m_it = m_buff->m_last;
         m_buff->decrement(m_it);
         return *this;
@@ -335,7 +320,7 @@ struct iterator
             BOOST_CB_ASSERT(m_buff->end() - *this >= n); // check for too large n
             m_it = m_buff->add(m_it, n);
             if (m_it == m_buff->m_last)
-                m_it = 0;
+                m_it = nullptr;
         } else if (n < 0) {
             *this -= -n;
         }
@@ -350,7 +335,7 @@ struct iterator
         BOOST_CB_ASSERT(is_valid(m_buff)); // check for uninitialized or invalidated iterator
         if (n > 0) {
             BOOST_CB_ASSERT(*this - m_buff->begin() >= n); // check for too large n
-            m_it = m_buff->sub(m_it == 0 ? m_buff->m_last : m_it, n);
+            m_it = m_buff->sub(m_it == nullptr ? m_buff->m_last : m_it, n);
         } else if (n < 0) {
             *this += -n;
         }
@@ -406,7 +391,7 @@ struct iterator
     //! Get a pointer which would point to the same element as the iterator in case the circular buffer is linearized.
     template <class Traits0>
     typename Traits0::pointer linearize_pointer(const iterator<Buff, Traits0>& it) const {
-        return it.m_it == 0 ? m_buff->m_buff + m_buff->size() :
+        return it.m_it == nullptr ? m_buff->m_buff + m_buff->size() :
             (it.m_it < m_buff->m_first ? it.m_it + (m_buff->m_end - m_buff->m_first)
                 : m_buff->m_buff + (it.m_it - m_buff->m_first));
     }
@@ -440,15 +425,15 @@ inline ForwardIterator uninitialized_copy(InputIterator first, InputIterator las
 
 template<class InputIterator, class ForwardIterator, class Alloc>
 ForwardIterator uninitialized_move_if_noexcept_impl(InputIterator first, InputIterator last, ForwardIterator dest, Alloc& a,
-    true_type) {
+    std::true_type) {
     for (; first != last; ++first, ++dest)
-        boost::allocator_construct(a, boost::to_address(dest), boost::move(*first));
+        boost::allocator_construct(a, boost::to_address(dest), std::move(*first));
     return dest;
 }
 
 template<class InputIterator, class ForwardIterator, class Alloc>
 ForwardIterator uninitialized_move_if_noexcept_impl(InputIterator first, InputIterator last, ForwardIterator dest, Alloc& a,
-    false_type) {
+    std::false_type) {
     return uninitialized_copy(first, last, dest, a);
 }
 
@@ -458,7 +443,7 @@ ForwardIterator uninitialized_move_if_noexcept_impl(InputIterator first, InputIt
 */
 template<class InputIterator, class ForwardIterator, class Alloc>
 ForwardIterator uninitialized_move_if_noexcept(InputIterator first, InputIterator last, ForwardIterator dest, Alloc& a) {
-    typedef typename boost::is_nothrow_move_constructible<typename Alloc::value_type>::type tag_t;
+    using tag_t = typename std::is_nothrow_move_constructible<typename Alloc::value_type>::type;
     return uninitialized_move_if_noexcept_impl(first, last, dest, a, tag_t());
 }
 

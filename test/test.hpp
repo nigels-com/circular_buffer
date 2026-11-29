@@ -33,7 +33,7 @@ private:
         if (ms_exception_trigger > 0) {
             if (--ms_exception_trigger == 0) {
                 delete m_pValue;
-                m_pValue = 0;
+                m_pValue = nullptr;
 #if !defined(BOOST_NO_EXCEPTIONS)
                 throw std::exception();
 #endif
@@ -103,13 +103,13 @@ public:
 
 // simulator of an input iterator
 struct MyInputIterator {
-    typedef std::vector<int>::iterator vector_iterator;
-    typedef std::input_iterator_tag iterator_category;
-    typedef int value_type;
-    typedef int* pointer;
-    typedef int& reference;
-    typedef size_t size_type;
-    typedef ptrdiff_t difference_type;
+    using vector_iterator = std::vector<int>::iterator;
+    using iterator_category = std::input_iterator_tag;
+    using value_type = int;
+    using pointer = int*;
+    using reference = int&;
+    using size_type = size_t;
+    using difference_type = ptrdiff_t;
     explicit MyInputIterator(const vector_iterator& it) : m_it(it) {}
 
     // Default assignment operator
@@ -131,15 +131,6 @@ private:
     vector_iterator m_it;
 };
 
-#if defined(BOOST_NO_TEMPLATE_PARTIAL_SPECIALIZATION) && !defined(BOOST_MSVC_STD_ITERATOR)
-
-inline std::input_iterator_tag iterator_category(const MyInputIterator&) {
-    return std::input_iterator_tag();
-}
-inline int* value_type(const MyInputIterator&) { return 0; }
-inline ptrdiff_t* distance_type(const MyInputIterator&) { return 0; }
-
-#endif // #if defined(BOOST_NO_TEMPLATE_PARTIAL_SPECIALIZATION) && !defined(BOOST_MSVC_STD_ITERATOR)
 
 using namespace boost;
 using namespace std;

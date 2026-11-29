@@ -15,13 +15,12 @@ target_include_directories(boost_circular_buffer INTERFACE include)
 target_link_libraries(boost_circular_buffer
   INTERFACE
     Boost::assert
-    Boost::concept_check
     Boost::config
     Boost::core
-    Boost::move
     Boost::throw_exception
-    Boost::type_traits
 )
+
+target_compile_features(boost_circular_buffer INTERFACE cxx_std_11)
 
 if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt")
 

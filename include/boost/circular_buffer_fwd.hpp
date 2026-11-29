@@ -16,19 +16,17 @@
 #endif
 
 #include <boost/config.hpp>
-#if !defined(BOOST_NO_STD_ALLOCATOR)
-    #include <memory>
-#else
-    #include <vector>
+#include <memory>
+
+#if defined(BOOST_NO_CXX11_RVALUE_REFERENCES) || defined(BOOST_NO_CXX11_NOEXCEPT) || \
+    defined(BOOST_NO_CXX11_STATIC_ASSERT) || defined(BOOST_NO_CXX11_DEFAULTED_FUNCTIONS) || \
+    defined(BOOST_NO_CXX11_HDR_TYPE_TRAITS)
+#error "Boost.CircularBuffer requires C++11 or later."
 #endif
 
 namespace boost {
 
-#if !defined(BOOST_NO_STD_ALLOCATOR)
-    #define BOOST_CB_DEFAULT_ALLOCATOR(T) std::allocator<T>
-#else
-    #define BOOST_CB_DEFAULT_ALLOCATOR(T) BOOST_DEDUCED_TYPENAME std::vector<T>::allocator_type
-#endif
+#define BOOST_CB_DEFAULT_ALLOCATOR(T) std::allocator<T>
 
 template <class T, class Alloc = BOOST_CB_DEFAULT_ALLOCATOR(T)>
 class circular_buffer;

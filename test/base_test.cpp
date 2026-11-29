@@ -206,12 +206,12 @@ void iterator_invalidation_test() {
     circular_buffer<MyInteger>::const_iterator it5;
     circular_buffer<MyInteger>::const_iterator it6;
 
-    BOOST_TEST(it1.is_valid(0));
-    BOOST_TEST(it2.is_valid(0));
-    BOOST_TEST(it3.is_valid(0));
-    BOOST_TEST(it4.is_valid(0));
-    BOOST_TEST(it5.is_valid(0));
-    BOOST_TEST(it6.is_valid(0));
+    BOOST_TEST(it1.is_valid(nullptr));
+    BOOST_TEST(it2.is_valid(nullptr));
+    BOOST_TEST(it3.is_valid(nullptr));
+    BOOST_TEST(it4.is_valid(nullptr));
+    BOOST_TEST(it5.is_valid(nullptr));
+    BOOST_TEST(it6.is_valid(nullptr));
 
     {
         circular_buffer<MyInteger> cb(5, 0);
@@ -232,12 +232,12 @@ void iterator_invalidation_test() {
         BOOST_TEST(it6.is_valid(&cb));
     }
 
-    BOOST_TEST(it1.is_valid(0));
-    BOOST_TEST(it2.is_valid(0));
-    BOOST_TEST(it3.is_valid(0));
-    BOOST_TEST(it4.is_valid(0));
-    BOOST_TEST(it5.is_valid(0));
-    BOOST_TEST(it6.is_valid(0));
+    BOOST_TEST(it1.is_valid(nullptr));
+    BOOST_TEST(it2.is_valid(nullptr));
+    BOOST_TEST(it3.is_valid(nullptr));
+    BOOST_TEST(it4.is_valid(nullptr));
+    BOOST_TEST(it5.is_valid(nullptr));
+    BOOST_TEST(it6.is_valid(nullptr));
 
     circular_buffer<MyInteger> cb(10, 0);
     it1 = cb.end();
@@ -750,35 +750,35 @@ void move_container_values_except() {
 
 template <class T>
 void move_container_values_resetting_impl() {
-    typedef T noncopyable_movable_test_t;    
+    using noncopyable_movable_test_t = T;    
     CB_CONTAINER<noncopyable_movable_test_t> cb1(1);
     noncopyable_movable_test_t var;
     cb1.push_back();
 
-    cb1.push_back(boost::move(var));
+    cb1.push_back(std::move(var));
     BOOST_TEST(!cb1.back().is_moved());
     BOOST_TEST(var.is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
-    cb1.push_front(boost::move(var));
+    cb1.push_front(std::move(var));
     BOOST_TEST(!cb1.front().is_moved());
     BOOST_TEST(var.is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
     cb1.push_back();
     BOOST_TEST(!cb1.back().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
     cb1.push_front();
     BOOST_TEST(!cb1.front().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
 
@@ -787,41 +787,41 @@ void move_container_values_resetting_impl() {
     // then the item will not be inserted.
     BOOST_TEST(cb1.front().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
-    cb1.insert(cb1.begin(), boost::move(var));
+    cb1.insert(cb1.begin(), std::move(var));
     // If the circular_buffer is full and the pos points to begin(), 
     // then the item will not be inserted.
     BOOST_TEST(cb1.front().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
     cb1.rinsert(cb1.begin());
     BOOST_TEST(!cb1.back().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
     var.reinit();
-    cb1.rinsert(cb1.begin(), boost::move(var));
+    cb1.rinsert(cb1.begin(), std::move(var));
     BOOST_TEST(!cb1.back().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
     
     cb1.rinsert(cb1.end());
     BOOST_TEST(cb1.back().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
 
     var.reinit();
-    cb1.rinsert(cb1.end(), boost::move(var));
+    cb1.rinsert(cb1.end(), std::move(var));
     BOOST_TEST(cb1.back().is_moved());
     BOOST_TEST(cb1.size() == 1);
-    var = boost::move(cb1.back());
+    var = std::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
     cb1.push_back();
     BOOST_TEST(!cb1[0].is_moved());
@@ -844,6 +844,76 @@ void move_container_values_resetting_noexcept() {
     move_container_values_resetting_impl<noncopyable_movable_noexcept_t>();
 }
 
+void emplace_no_relocation_test() {
+    // circular_buffer never reallocates on emplace, so a non-full emplace makes no copies or moves at all.
+    circular_buffer<emplace_counter> cb(3);
+    emplace_counter::reset();
+    cb.emplace_back(1, 2);
+    cb.emplace_front(3, 4);
+    cb.emplace_back(5, 6);
+    BOOST_TEST_EQ(emplace_counter::arg_ctor, 3);
+    BOOST_TEST_EQ(emplace_counter::copy_ctor + emplace_counter::move_ctor, 0);
+    BOOST_TEST_EQ(emplace_counter::copy_assign + emplace_counter::move_assign, 0);
+    BOOST_TEST_EQ(emplace_counter::dtor, 0);
+}
+
+void emplace_move_only_throwing_move_test() {
+    // A move-only type whose move operations are not noexcept. (Only circular_buffer: growing a
+    // circular_buffer_space_optimized relocates elements, which requires a copy constructor unless
+    // the move constructor is noexcept.)
+    circular_buffer<noncopyable_movable_except_t> cb(1);
+    noncopyable_movable_except_t::next_value = 1;
+    cb.emplace_back();
+    cb.emplace_back();
+    cb.emplace_front();
+    BOOST_TEST_EQ(cb.size(), 1u);
+    BOOST_TEST_EQ(cb.front().value(), 3);
+    BOOST_TEST(!cb.front().is_moved());
+}
+
+void emplace_iterator_invalidation_test() {
+
+#if BOOST_CB_ENABLE_DEBUG
+
+    // Not full: no iterators are invalidated.
+    circular_buffer<MyInteger> cb(5);
+    cb.push_back(1);
+    cb.push_back(2);
+    circular_buffer<MyInteger>::iterator first = cb.begin();
+    circular_buffer<MyInteger>::iterator last = cb.end() - 1;
+    circular_buffer<MyInteger>::iterator end = cb.end();
+    cb.emplace_back(3);
+    cb.emplace_front(0);
+    BOOST_TEST(first.is_valid(&cb));
+    BOOST_TEST(last.is_valid(&cb));
+    BOOST_TEST(end.is_valid(&cb));
+    BOOST_TEST(*first == 1 && *last == 2);
+
+    // Full, emplace_back: only iterators to the overwritten (front) element are invalidated.
+    cb.push_back(4); // cb is now 0 1 2 3 4
+    BOOST_TEST(cb.full());
+    circular_buffer<MyInteger>::iterator front = cb.begin();
+    circular_buffer<MyInteger>::iterator second = cb.begin() + 1;
+    circular_buffer<MyInteger>::iterator back = cb.end() - 1;
+    cb.emplace_back(5); // 1 2 3 4 5
+    BOOST_TEST(!front.is_valid(&cb));
+    BOOST_TEST(second.is_valid(&cb));
+    BOOST_TEST(back.is_valid(&cb));
+    BOOST_TEST(*second == 1 && *back == 4);
+
+    // Full, emplace_front: only iterators to the overwritten (back) element are invalidated.
+    front = cb.begin();
+    back = cb.end() - 1;
+    circular_buffer<MyInteger>::iterator before_back = cb.end() - 2;
+    cb.emplace_front(0); // 0 1 2 3 4
+    BOOST_TEST(front.is_valid(&cb));
+    BOOST_TEST(!back.is_valid(&cb));
+    BOOST_TEST(before_back.is_valid(&cb));
+    BOOST_TEST(*front == 1 && *before_back == 4);
+
+#endif // #if BOOST_CB_ENABLE_DEBUG
+}
+
 // test main
 int main()
 {
@@ -858,6 +928,9 @@ int main()
     iterator_element_access_test();
     iterator_comparison_test();
     iterator_invalidation_test();
+    emplace_no_relocation_test();
+    emplace_move_only_throwing_move_test();
+    emplace_iterator_invalidation_test();
     exception_safety_test();
     move_container_values_except();
     move_container_values_resetting_except();

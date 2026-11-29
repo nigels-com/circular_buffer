@@ -26,10 +26,10 @@ class bounded_buffer
 {
 public:
 
-  typedef boost::circular_buffer<T> container_type;
-  typedef typename container_type::size_type size_type;
-  typedef typename container_type::value_type value_type;
-  typedef typename boost::call_traits<value_type>::param_type param_type;
+  using container_type = boost::circular_buffer<T>;
+  using size_type = typename container_type::size_type;
+  using value_type = typename container_type::value_type;
+  using param_type = typename boost::call_traits<value_type>::param_type;
 
   explicit bounded_buffer(size_type capacity) : m_unread(0), m_container(capacity) {}
 
@@ -52,10 +52,10 @@ public:
       m_not_full.notify_one();
   }
 
-private:
-  bounded_buffer(const bounded_buffer&);              // Disabled copy constructor.
-  bounded_buffer& operator = (const bounded_buffer&); // Disabled assign operator.
+  bounded_buffer(const bounded_buffer&) = delete;
+  bounded_buffer& operator=(const bounded_buffer&) = delete;
 
+private:
   bool is_not_empty() const { return m_unread > 0; }
   bool is_not_full() const { return m_unread < m_container.capacity(); }
 
@@ -84,7 +84,7 @@ template<class Buffer>
 class Producer
 {
 
-    typedef typename Buffer::value_type value_type;
+    using value_type = typename Buffer::value_type;
     Buffer* m_container;
 
 public:
@@ -104,7 +104,7 @@ template<class Buffer>
 class Consumer
 {
 
-    typedef typename Buffer::value_type value_type;
+    using value_type = typename Buffer::value_type;
     Buffer* m_container;
     value_type m_item;
 
@@ -136,11 +136,7 @@ void fifo_test(Buffer* buffer)
     // Initialize the buffer with some values before launching producer and consumer threads.
     for (unsigned long i = queue_size / 2L; i > 0; --i)
     {
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        buffer->push_front(Buffer::value_type());
-#else
-        buffer->push_front(BOOST_DEDUCED_TYPENAME Buffer::value_type());
-#endif
+        buffer->push_front(typename Buffer::value_type());
     }
 
     // Construct the threads.

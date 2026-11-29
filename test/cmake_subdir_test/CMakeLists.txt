@@ -15,16 +15,13 @@ set(deps
 # Primary dependencies
 
 assert
-concept_check
 config
 core
-move
 throw_exception
-type_traits
 
 # Secondary dependencies
 
-preprocessor
+static_assert
 
 )
 

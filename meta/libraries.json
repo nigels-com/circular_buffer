@@ -11,5 +11,5 @@
     "maintainers": [
         "Jan Gaspar <jano_gaspar -at- yahoo.com>"
     ],
-    "cxxstd": "03"
+    "cxxstd": "11"
 }

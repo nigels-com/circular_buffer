@@ -15,13 +15,6 @@
 
 #if BOOST_CB_ENABLE_DEBUG
 #include <cstring>
-
-#if defined(BOOST_NO_STDC_NAMESPACE)
-namespace std {
-    using ::memset;
-}
-#endif
-
 #endif // BOOST_CB_ENABLE_DEBUG
 namespace boost {
 
@@ -33,7 +26,7 @@ namespace cb_details {
 const int UNINITIALIZED = 0xcc;
 
 template <class T>
-inline void do_fill_uninitialized_memory(T* data, std::size_t size_in_bytes) BOOST_NOEXCEPT {
+inline void do_fill_uninitialized_memory(T* data, std::size_t size_in_bytes) noexcept {
 #if defined(__GNUC__) && __GNUC__ < 5
     // Avoid warning for calling memset with a constant size of zero
     if( size_in_bytes )
@@ -42,7 +35,7 @@ inline void do_fill_uninitialized_memory(T* data, std::size_t size_in_bytes) BOO
 }
 
 template <class T>
-inline void do_fill_uninitialized_memory(T& /*data*/, std::size_t /*size_in_bytes*/) BOOST_NOEXCEPT {
+inline void do_fill_uninitialized_memory(T& /*data*/, std::size_t /*size_in_bytes*/) noexcept {
     // Do nothing
 }
 
@@ -129,7 +122,7 @@ public:
 // Methods
 
     //! Default constructor.
-    debug_iterator_registry() : m_iterators(0) {}
+    debug_iterator_registry() : m_iterators(nullptr) {}
 
     //! Register an iterator into the list of valid iterators.
     /*!
@@ -145,7 +138,7 @@ public:
         \note The method is const in order to unregister iterators from const containers, too.
     */
     void unregister_iterator(const debug_iterator_base* it) const {
-        const debug_iterator_base* previous = 0;
+        const debug_iterator_base* previous = nullptr;
         for (const debug_iterator_base* p = m_iterators; p != it; previous = p, p = p->next()) {}
         remove(it, previous);
     }
@@ -153,8 +146,8 @@ public:
     //! Invalidate every iterator pointing to the same element as the iterator passed as a parameter.
     template <class Iterator>
     void invalidate_iterators(const Iterator& it) {
-        const debug_iterator_base* previous = 0;
-        for (const debug_iterator_base* p = m_iterators; p != 0; p = p->next()) {
+        const debug_iterator_base* previous = nullptr;
+        for (const debug_iterator_base* p = m_iterators; p != nullptr; p = p->next()) {
             if (((Iterator*)p)->m_it == it.m_it) {
                 p->invalidate();
                 remove(p, previous);
@@ -167,8 +160,8 @@ public:
     //! Invalidate all iterators except an iterator poining to the same element as the iterator passed as a parameter.
     template <class Iterator>
     void invalidate_iterators_except(const Iterator& it) {
-        const debug_iterator_base* previous = 0;
-        for (const debug_iterator_base* p = m_iterators; p != 0; p = p->next()) {
+        const debug_iterator_base* previous = nullptr;
+        for (const debug_iterator_base* p = m_iterators; p != nullptr; p = p->next()) {
             if (((Iterator*)p)->m_it != it.m_it) {
                 p->invalidate();
                 remove(p, previous);
@@ -180,9 +173,9 @@ public:
 
     //! Invalidate all iterators.
     void invalidate_all_iterators() {
-        for (const debug_iterator_base* p = m_iterators; p != 0; p = p->next())
+        for (const debug_iterator_base* p = m_iterators; p != nullptr; p = p->next())
             p->invalidate();
-        m_iterators = 0;
+        m_iterators = nullptr;
     }
 
 private:
@@ -191,7 +184,7 @@ private:
     //! Remove the current iterator from the iterator chain.
     void remove(const debug_iterator_base* current,
                 const debug_iterator_base* previous) const {
-        if (previous == 0)
+        if (previous == nullptr)
             m_iterators = m_iterators->next();
         else
             previous->set_next(current->next());
@@ -200,15 +193,15 @@ private:
 
 // Implementation of the debug_iterator_base methods.
 
-inline debug_iterator_base::debug_iterator_base() : m_registry(0), m_next(0) {}
+inline debug_iterator_base::debug_iterator_base() : m_registry(nullptr), m_next(nullptr) {}
 
 inline debug_iterator_base::debug_iterator_base(const debug_iterator_registry* registry)
-: m_registry(registry), m_next(0) {
+: m_registry(registry), m_next(nullptr) {
     register_self();
 }
 
 inline debug_iterator_base::debug_iterator_base(const debug_iterator_base& rhs)
-: m_registry(rhs.m_registry), m_next(0) {
+: m_registry(rhs.m_registry), m_next(nullptr) {
     register_self();
 }
 
@@ -227,19 +220,19 @@ inline bool debug_iterator_base::is_valid(const debug_iterator_registry* registr
     return m_registry == registry;
 }
 
-inline void debug_iterator_base::invalidate() const { m_registry = 0; }
+inline void debug_iterator_base::invalidate() const { m_registry = nullptr; }
 
 inline const debug_iterator_base* debug_iterator_base::next() const { return m_next; }
 
 inline void debug_iterator_base::set_next(const debug_iterator_base* it) const { m_next = it; }
 
 inline void debug_iterator_base::register_self() {
-    if (m_registry != 0)
+    if (m_registry != nullptr)
         m_registry->register_iterator(this);
 }
 
 inline void debug_iterator_base::unregister_self() {
-    if (m_registry != 0)
+    if (m_registry != nullptr)
         m_registry->unregister_iterator(this);
 }
 

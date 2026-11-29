@@ -26,10 +26,10 @@ template <class T>
 class bounded_buffer {
 public:
 
-    typedef boost::circular_buffer<T> container_type;
-    typedef typename container_type::size_type size_type;
-    typedef typename container_type::value_type value_type;
-    typedef typename boost::call_traits<value_type>::param_type param_type;
+    using container_type = boost::circular_buffer<T>;
+    using size_type = typename container_type::size_type;
+    using value_type = typename container_type::value_type;
+    using param_type = typename boost::call_traits<value_type>::param_type;
 
     explicit bounded_buffer(size_type capacity) : m_unread(0), m_container(capacity) {}
 
@@ -50,10 +50,10 @@ public:
         m_not_full.notify_one();
     }
 
-private:
-    bounded_buffer(const bounded_buffer&);              // Disabled copy constructor
-    bounded_buffer& operator = (const bounded_buffer&); // Disabled assign operator
+    bounded_buffer(const bounded_buffer&) = delete;
+    bounded_buffer& operator=(const bounded_buffer&) = delete;
 
+private:
     bool is_not_empty() const { return m_unread > 0; }
     bool is_not_full() const { return m_unread < m_container.capacity(); }
 
@@ -68,10 +68,10 @@ template <class T>
 class bounded_buffer_space_optimized {
 public:
 
-    typedef boost::circular_buffer_space_optimized<T> container_type;
-    typedef typename container_type::size_type size_type;
-    typedef typename container_type::value_type value_type;
-    typedef typename boost::call_traits<value_type>::param_type param_type;
+    using container_type = boost::circular_buffer_space_optimized<T>;
+    using size_type = typename container_type::size_type;
+    using value_type = typename container_type::value_type;
+    using param_type = typename boost::call_traits<value_type>::param_type;
 
     explicit bounded_buffer_space_optimized(size_type capacity) : m_container(capacity) {}
 
@@ -92,11 +92,10 @@ public:
         m_not_full.notify_one();
     }
 
+    bounded_buffer_space_optimized(const bounded_buffer_space_optimized&) = delete;
+    bounded_buffer_space_optimized& operator=(const bounded_buffer_space_optimized&) = delete;
+
 private:
-
-    bounded_buffer_space_optimized(const bounded_buffer_space_optimized&);              // Disabled copy constructor
-    bounded_buffer_space_optimized& operator = (const bounded_buffer_space_optimized&); // Disabled assign operator
-
     bool is_not_empty() const { return m_container.size() > 0; }
     bool is_not_full() const { return m_container.size() < m_container.capacity(); }
 
@@ -110,10 +109,10 @@ template <class T>
 class bounded_buffer_deque_based {
 public:
 
-    typedef std::deque<T> container_type;
-    typedef typename container_type::size_type size_type;
-    typedef typename container_type::value_type value_type;
-    typedef typename boost::call_traits<value_type>::param_type param_type;
+    using container_type = std::deque<T>;
+    using size_type = typename container_type::size_type;
+    using value_type = typename container_type::value_type;
+    using param_type = typename boost::call_traits<value_type>::param_type;
 
     explicit bounded_buffer_deque_based(size_type capacity) : m_capacity(capacity) {}
 
@@ -134,11 +133,10 @@ public:
         m_not_full.notify_one();
     }
 
+    bounded_buffer_deque_based(const bounded_buffer_deque_based&) = delete;
+    bounded_buffer_deque_based& operator=(const bounded_buffer_deque_based&) = delete;
+
 private:
-
-    bounded_buffer_deque_based(const bounded_buffer_deque_based&);              // Disabled copy constructor
-    bounded_buffer_deque_based& operator = (const bounded_buffer_deque_based&); // Disabled assign operator
-
     bool is_not_empty() const { return m_container.size() > 0; }
     bool is_not_full() const { return m_container.size() < m_capacity; }
 
@@ -153,10 +151,10 @@ template <class T>
 class bounded_buffer_list_based {
 public:
 
-    typedef std::list<T> container_type;
-    typedef typename container_type::size_type size_type;
-    typedef typename container_type::value_type value_type;
-    typedef typename boost::call_traits<value_type>::param_type param_type;
+    using container_type = std::list<T>;
+    using size_type = typename container_type::size_type;
+    using value_type = typename container_type::value_type;
+    using param_type = typename boost::call_traits<value_type>::param_type;
 
     explicit bounded_buffer_list_based(size_type capacity) : m_capacity(capacity) {}
 
@@ -177,11 +175,10 @@ public:
         m_not_full.notify_one();
     }
 
+    bounded_buffer_list_based(const bounded_buffer_list_based&) = delete;
+    bounded_buffer_list_based& operator=(const bounded_buffer_list_based&) = delete;
+
 private:
-
-    bounded_buffer_list_based(const bounded_buffer_list_based&);              // Disabled copy constructor
-    bounded_buffer_list_based& operator = (const bounded_buffer_list_based&); // Disabled assign operator
-
     bool is_not_empty() const { return m_container.size() > 0; }
     bool is_not_full() const { return m_container.size() < m_capacity; }
 
@@ -195,7 +192,7 @@ private:
 template<class Buffer>
 class Consumer {
 
-    typedef typename Buffer::value_type value_type;
+    using value_type = typename Buffer::value_type;
     Buffer* m_container;
     value_type m_item;
 
@@ -212,7 +209,7 @@ public:
 template<class Buffer>
 class Producer {
 
-    typedef typename Buffer::value_type value_type;
+    using value_type = typename Buffer::value_type;
     Buffer* m_container;
 
 public:
@@ -233,11 +230,7 @@ void fifo_test(Buffer* buffer) {
 
     // Initialize the buffer with some values before launching producer and consumer threads.
     for (unsigned long i = QUEUE_SIZE / 2L; i > 0; --i) {
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        buffer->push_front(Buffer::value_type());
-#else
-        buffer->push_front(BOOST_DEDUCED_TYPENAME Buffer::value_type());
-#endif
+        buffer->push_front(typename Buffer::value_type());
     }
 
     Consumer<Buffer> consumer(buffer);

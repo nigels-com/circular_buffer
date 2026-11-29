@@ -10,10 +10,14 @@
 
 # Bring in rules for testing.
 import testing ;
+import-search /boost/config/checks ;
+import config : requires ;
 
 project
     : requirements
       <library>/boost/circular_buffer//boost_circular_buffer
+      [ requires cxx11_rvalue_references cxx11_noexcept cxx11_static_assert cxx11_defaulted_functions
+          cxx11_deleted_functions cxx11_hdr_type_traits ]
       <toolset>msvc:<warnings>all
       <toolset>msvc:<define>_SCL_SECURE_NO_WARNINGS
       <toolset>msvc:<cxxflags>/wd4996 # 'function': was declared deprecated
@@ -27,4 +31,5 @@ run base_test.cpp : : : <define>"BOOST_CB_ENABLE_DEBUG=1" : base_test_dbg ;
 run space_optimized_test.cpp : : : <define>"BOOST_CB_ENABLE_DEBUG=1" : space_optimized_test_dbg ;
 run soft_iterator_invalidation.cpp ;
 run constant_erase_test.cpp ;
+run emplace_test_copies.cpp ;
 compile bounded_buffer_comparison.cpp : <threading>multi <library>/boost/thread//boost_thread <library>/boost/timer//boost_timer ;

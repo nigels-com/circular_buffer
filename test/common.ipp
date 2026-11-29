@@ -10,9 +10,11 @@
 // License, Version 1.0. (See accompanying file LICENSE_1_0.txt or copy at
 // http://www.boost.org/LICENSE_1_0.txt)
 
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
-#include <boost/type_traits/is_nothrow_move_assignable.hpp>
-#include <boost/type_traits/has_nothrow_constructor.hpp>
+#include <algorithm>
+#include <deque>
+#include <string>
+#include <type_traits>
+#include <utility>
 
 template <class Alloc>
 void generic_test(CB_CONTAINER<MyInteger, Alloc>& cb) {
@@ -156,11 +158,11 @@ void size_test() {
 template<class T>
 class my_allocator {
 public:
-   typedef T                                    value_type;
+   using value_type = T;
 
 
-   typedef std::size_t size_type;
-   typedef std::ptrdiff_t difference_type;
+   using size_type = std::size_t;
+   using difference_type = std::ptrdiff_t;
 
 private:
    template<class U>
@@ -168,7 +170,7 @@ private:
 
    template<class U>
    struct pointer_ {
-       pointer_() : hidden_ptr_(0) {}
+       pointer_() : hidden_ptr_(nullptr) {}
        pointer_(void* p) : hidden_ptr_(static_cast<U*>(p)) {}
        difference_type operator-(const const_pointer_<U>& rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
        difference_type operator-(pointer_ rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
@@ -191,7 +193,7 @@ private:
 
    template<class U>
    struct const_pointer_ {
-       const_pointer_() : hidden_ptr_(0) {}
+       const_pointer_() : hidden_ptr_(nullptr) {}
        const_pointer_(pointer_<U> p) : hidden_ptr_(p.hidden_ptr_) {}
        const_pointer_(const void* p) : hidden_ptr_(static_cast<const U*>(p)) {}
        difference_type operator-(pointer_<U> rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
@@ -213,13 +215,13 @@ private:
    };
 
 public:
-   typedef pointer_<T> pointer;
-   typedef const_pointer_<T> const_pointer;
+   using pointer = pointer_<T>;
+   using const_pointer = const_pointer_<T>;
 
    template<class T2>
    struct rebind
    {
-      typedef my_allocator<T2>     other;
+      using other = my_allocator<T2>;
    };
 
    pointer allocate(size_type count) {
@@ -230,8 +232,8 @@ public:
    {  ::operator delete(ptr.hidden_ptr_);  }
 
    template<class P>
-   void construct(value_type* ptr, BOOST_FWD_REF(P) p)
-   {  ::new((void*)ptr) value_type(::boost::forward<P>(p));  }
+   void construct(value_type* ptr, P&& p)
+   {  ::new((void*)ptr) value_type(std::forward<P>(p));  }
 
    void destroy(value_type* ptr)
    {  ptr->~value_type();  }
@@ -257,11 +259,10 @@ void allocator_test() {
     generic_test(cb_a);
 }
 
-#if !defined(BOOST_NO_CXX11_ALLOCATOR)
 template<class T>
 class cxx11_allocator {
 public:
-    typedef T value_type;
+    using value_type = T;
 
     cxx11_allocator() {
     }
@@ -283,7 +284,6 @@ void cxx11_allocator_test() {
     CB_CONTAINER<MyInteger, cxx11_allocator<MyInteger> > cb(10, 0);
     generic_test(cb);
 }
-#endif
 
 void begin_and_end_test() {
 
@@ -524,7 +524,7 @@ void linearize_test() {
     BOOST_TEST(*(cb3.linearize() + 5) == 11);
     BOOST_TEST(*(cb3.linearize() + 6) == 12);
     BOOST_TEST(*(cb3.linearize() + 7) == 13);
-    BOOST_TEST(cb4.linearize() == 0);
+    BOOST_TEST(cb4.linearize() == nullptr);
     BOOST_TEST(cb4.is_linearized());
     BOOST_TEST(*cb5.linearize() == 10);
     BOOST_TEST(cb5.is_linearized());
@@ -977,7 +977,6 @@ void constructor_test() {
     BOOST_TEST(cb6.size() == 4);
     BOOST_TEST(cb6[0] == 2);
 
-#if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     CB_CONTAINER<int> cb7(MyInputIterator(v.begin()), MyInputIterator(v.end()));
     CB_CONTAINER<int> cb8(3, MyInputIterator(v.begin()), MyInputIterator(v.end()));
@@ -985,7 +984,6 @@ void constructor_test() {
     BOOST_TEST(cb7.capacity() == 5);
     BOOST_TEST(cb8.capacity() == 3);
 
-#endif // #if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     generic_test(cb1);
     generic_test(cb2);
@@ -1029,7 +1027,6 @@ void assign_test() {
     BOOST_TEST(cb3.size() == 10);
     BOOST_TEST(cb3.capacity() == 10);
 
-#if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     vector<int> v;
     v.push_back(1);
@@ -1046,7 +1043,6 @@ void assign_test() {
     BOOST_TEST(cb4.capacity() == 5);
     BOOST_TEST(cb5.capacity() == 4);
 
-#endif // #if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     generic_test(cb1);
     generic_test(cb3);
@@ -1152,6 +1148,83 @@ void pop_back_test() {
 
     generic_test(cb);
 }
+
+void emplace_test() {
+    CB_CONTAINER<MyInteger> cb(4);
+    cb.emplace_back(4);
+    cb.emplace_back(5);
+    cb.emplace_back(6);
+    cb.emplace_back(7);
+
+    BOOST_TEST(cb.size() == 4);
+    BOOST_TEST(cb.front() == 4);
+    BOOST_TEST(cb.back() == 7);
+
+    cb.emplace_front(3);
+    cb.emplace_front(2);
+
+    BOOST_TEST(cb.front() == 2);
+    BOOST_TEST(cb.back() == 5);
+
+    cb.emplace_front(1);
+    cb.emplace_front(0);
+
+    BOOST_TEST(cb.size() == 4);
+    BOOST_TEST(*cb.begin() == 0);
+    BOOST_TEST(cb.front() == 0);
+    BOOST_TEST(cb.back() == 3);
+
+    // Multiple constructor arguments, in an empty, partly filled and full buffer.
+    CB_CONTAINER<std::pair<int, int> > cb2(2);
+    cb2.emplace_back(1, 2);
+    cb2.emplace_front(3, 4);
+    cb2.emplace_back(5, 6);
+    BOOST_TEST(cb2.size() == 2);
+    BOOST_TEST(cb2.front() == std::make_pair(1, 2));
+    BOOST_TEST(cb2.back() == std::make_pair(5, 6));
+    cb2.emplace_front(7, 8);
+    BOOST_TEST(cb2.front() == std::make_pair(7, 8));
+    BOOST_TEST(cb2.back() == std::make_pair(1, 2));
+
+    // Zero capacity: nothing is inserted.
+    CB_CONTAINER<MyInteger> cb3(0);
+    cb3.emplace_back(1);
+    cb3.emplace_front(2);
+    BOOST_TEST(cb3.empty());
+
+    generic_test(cb);
+}
+
+#if !defined(BOOST_NO_EXCEPTIONS)
+void emplace_exception_test() {
+    // A throwing constructor must leave a full buffer unchanged.
+    CB_CONTAINER<MyInteger> cb(3);
+    cb.push_back(1);
+    cb.push_back(2);
+    cb.push_back(3);
+
+    MyInteger::set_exception_trigger(1);
+    BOOST_TEST_THROWS(cb.emplace_back(4), std::exception);
+    BOOST_TEST(cb.size() == 3);
+    BOOST_TEST(cb[0] == 1 && cb[1] == 2 && cb[2] == 3);
+
+    MyInteger::set_exception_trigger(1);
+    BOOST_TEST_THROWS(cb.emplace_front(0), std::exception);
+    BOOST_TEST(cb.size() == 3);
+    BOOST_TEST(cb[0] == 1 && cb[1] == 2 && cb[2] == 3);
+
+    // ...and a buffer that is not full.
+    cb.pop_back();
+    MyInteger::set_exception_trigger(1);
+    BOOST_TEST_THROWS(cb.emplace_back(4), std::exception);
+    BOOST_TEST(cb.size() == 2);
+    MyInteger::set_exception_trigger(1);
+    BOOST_TEST_THROWS(cb.emplace_front(0), std::exception);
+    BOOST_TEST(cb.size() == 2);
+    BOOST_TEST(cb[0] == 1 && cb[1] == 2);
+    MyInteger::set_exception_trigger(0);
+}
+#endif // #if !defined(BOOST_NO_EXCEPTIONS)
 
 void insert_test() {
 
@@ -1283,7 +1356,6 @@ void insert_range_test() {
     BOOST_TEST(cb5[4] == 3);
     BOOST_TEST(cb5[5] == 4);
 
-#if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     v.clear();
     v.push_back(1);
@@ -1347,7 +1419,6 @@ void insert_range_test() {
     BOOST_TEST(cb11[4] == 3);
     BOOST_TEST(cb11[5] == 4);
 
-#endif // #if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     generic_test(cb1);
     generic_test(cb2);
@@ -1557,7 +1628,6 @@ void rinsert_range_test() {
     BOOST_TEST(cb4[0] == 11);
     BOOST_TEST(cb4.size() == 1);
 
-#if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     v.clear();
     v.push_back(1);
@@ -1602,7 +1672,6 @@ void rinsert_range_test() {
     BOOST_TEST(cb14[0] == 11);
     BOOST_TEST(cb14.size() == 1);
 
-#endif // #if !defined(BOOST_NO_TEMPLATED_ITERATOR_CONSTRUCTORS)
 
     generic_test(cb1);
     generic_test(cb2);
@@ -2089,7 +2158,6 @@ int MyInteger::ms_exception_trigger = 0;
 int InstanceCounter::ms_count = 0;
 
 void move_container_on_cpp11() {
-#ifndef BOOST_NO_CXX11_RVALUE_REFERENCES
     CB_CONTAINER<MyInteger> cb1(10);
     cb1.push_back(1);
     cb1.push_back(2);
@@ -2117,14 +2185,15 @@ void move_container_on_cpp11() {
     BOOST_TEST(it1[0] == 2);
     BOOST_TEST(it1[-1] == 1);
     BOOST_TEST(it1[2] == 4);
-#endif
 }
 
 
 struct noncopyable_movable_except_t
 {
+    noncopyable_movable_except_t(const noncopyable_movable_except_t&) = delete;
+    noncopyable_movable_except_t& operator=(const noncopyable_movable_except_t&) = delete;
+
 private:
-    BOOST_MOVABLE_BUT_NOT_COPYABLE(noncopyable_movable_except_t)
     bool is_moved_;
     int value_;
 public:
@@ -2135,13 +2204,13 @@ public:
         , value_(next_value ++)
     {}
 
-    noncopyable_movable_except_t(BOOST_RV_REF(noncopyable_movable_except_t) x) {
+    noncopyable_movable_except_t(noncopyable_movable_except_t&& x) {
         is_moved_ = x.is_moved_;
         value_ = x.value_;
         x.is_moved_ = true;
     }
 
-    noncopyable_movable_except_t& operator=(BOOST_RV_REF(noncopyable_movable_except_t) x) {
+    noncopyable_movable_except_t& operator=(noncopyable_movable_except_t&& x) {
         is_moved_ = x.is_moved_;
         value_ = x.value_;
         x.is_moved_ = true;
@@ -2161,8 +2230,10 @@ public:
 
 struct noncopyable_movable_noexcept_t
 {
+    noncopyable_movable_noexcept_t(const noncopyable_movable_noexcept_t&) = delete;
+    noncopyable_movable_noexcept_t& operator=(const noncopyable_movable_noexcept_t&) = delete;
+
 private:
-    BOOST_MOVABLE_BUT_NOT_COPYABLE(noncopyable_movable_noexcept_t)
     bool is_moved_;
     int value_;
 public:
@@ -2173,13 +2244,13 @@ public:
         , value_(next_value ++)
     {}
 
-    noncopyable_movable_noexcept_t(BOOST_RV_REF(noncopyable_movable_noexcept_t) x) BOOST_NOEXCEPT {
+    noncopyable_movable_noexcept_t(noncopyable_movable_noexcept_t&& x) noexcept {
         is_moved_ = x.is_moved_;
         value_ = x.value_;
         x.is_moved_ = true;
     }
 
-    noncopyable_movable_noexcept_t& operator=(BOOST_RV_REF(noncopyable_movable_noexcept_t) x) BOOST_NOEXCEPT {
+    noncopyable_movable_noexcept_t& operator=(noncopyable_movable_noexcept_t&& x) noexcept {
         is_moved_ = x.is_moved_;
         value_ = x.value_;
         x.is_moved_ = true;
@@ -2197,33 +2268,24 @@ public:
     void reinit() { is_moved_ = false; value_ = next_value ++; }
 };
 
-#if defined(BOOST_NO_CXX11_NOEXCEPT) || !defined(BOOST_IS_NOTHROW_MOVE_CONSTRUCT)
-namespace boost {
-    template <>
-    struct is_nothrow_move_constructible<noncopyable_movable_noexcept_t>
-        : boost::true_type 
-    {};
-} 
-#endif
-
 int noncopyable_movable_noexcept_t::next_value = 1;
 int noncopyable_movable_except_t::next_value = 1;
 
 template <class T>
 void move_container_values_impl() {
-    typedef T noncopyable_movable_test_t;
+    using noncopyable_movable_test_t = T;
     noncopyable_movable_test_t::next_value = 1;
 
     CB_CONTAINER<noncopyable_movable_test_t> cb1(40);
     noncopyable_movable_test_t var;
-    cb1.push_back(boost::move(var));
+    cb1.push_back(std::move(var));
     BOOST_TEST(!cb1.back().is_moved());
     BOOST_TEST(cb1.back().value() == 1);
     BOOST_TEST(var.is_moved());
     BOOST_TEST(cb1.size() == 1);
 
     var.reinit();
-    cb1.push_front(boost::move(var));
+    cb1.push_front(std::move(var));
     BOOST_TEST(!cb1.front().is_moved());
     BOOST_TEST(cb1.front().value() == 2);
     BOOST_TEST(var.is_moved());
@@ -2245,7 +2307,7 @@ void move_container_values_impl() {
     BOOST_TEST(cb1.size() == 5);
 
     var.reinit();
-    cb1.insert(cb1.begin(), boost::move(var));
+    cb1.insert(cb1.begin(), std::move(var));
     BOOST_TEST(!cb1.front().is_moved());
     BOOST_TEST(cb1.front().value() == 6);
     BOOST_TEST(cb1.size() == 6);
@@ -2256,7 +2318,7 @@ void move_container_values_impl() {
     BOOST_TEST(cb1.size() == 7);
 
     var.reinit();
-    cb1.rinsert(cb1.begin(), boost::move(var));
+    cb1.rinsert(cb1.begin(), std::move(var));
     BOOST_TEST(!cb1.front().is_moved());
     BOOST_TEST(cb1.front().value() == 8);
     BOOST_TEST(cb1.size() == 8);
@@ -2363,7 +2425,7 @@ void move_container_values_impl() {
 void move_container_values_noexcept() {
     move_container_values_impl<noncopyable_movable_noexcept_t>();
 
-    typedef noncopyable_movable_noexcept_t noncopyable_movable_test_t;
+    using noncopyable_movable_test_t = noncopyable_movable_noexcept_t;
     noncopyable_movable_test_t::next_value = 1;
     CB_CONTAINER<noncopyable_movable_test_t> cb1(40);
     cb1.push_back();
@@ -2422,23 +2484,180 @@ void move_container_values_noexcept() {
     BOOST_TEST(cb1[0].value() == 2);
 }
 
-void check_containers_exception_specifications() {
-#ifndef BOOST_NO_CXX11_NOEXCEPT
-#ifndef BOOST_CLANG
-    // Clang has an error in __has_nothrow_constructor implementation:
-    // http://llvm.org/bugs/show_bug.cgi?id=16627 
-    BOOST_TEST(boost::has_nothrow_constructor<CB_CONTAINER<int> >::value);
-#endif
+// Counts the special member functions called on it, to check what emplace does.
+struct emplace_counter {
+    static int arg_ctor, copy_ctor, move_ctor, copy_assign, move_assign, dtor;
+    static void reset() { arg_ctor = copy_ctor = move_ctor = copy_assign = move_assign = dtor = 0; }
 
-#ifndef BOOST_NO_CXX11_RVALUE_REFERENCES
-#ifdef BOOST_IS_NOTHROW_MOVE_ASSIGN
-    BOOST_TEST(boost::is_nothrow_move_assignable<CB_CONTAINER<int> >::value);
-#endif
-#ifdef BOOST_IS_NOTHROW_MOVE_CONSTRUCT
-    BOOST_TEST(boost::is_nothrow_move_constructible<CB_CONTAINER<int> >::value);
-#endif
-#endif
-#endif // BOOST_NO_CXX11_NOEXCEPT
+    int a;
+    int b;
+    emplace_counter(int x, int y) : a(x), b(y) { ++arg_ctor; }
+    emplace_counter(const emplace_counter& o) : a(o.a), b(o.b) { ++copy_ctor; }
+    emplace_counter(emplace_counter&& o) noexcept : a(o.a), b(o.b) { ++move_ctor; }
+    emplace_counter& operator=(const emplace_counter& o) { a = o.a; b = o.b; ++copy_assign; return *this; }
+    emplace_counter& operator=(emplace_counter&& o) noexcept { a = o.a; b = o.b; ++move_assign; return *this; }
+    ~emplace_counter() { ++dtor; }
+};
+int emplace_counter::arg_ctor, emplace_counter::copy_ctor, emplace_counter::move_ctor;
+int emplace_counter::copy_assign, emplace_counter::move_assign, emplace_counter::dtor;
+
+void emplace_special_members_test() {
+    CB_CONTAINER<emplace_counter> cb(2);
+
+    // Not full: constructed in place, never copied or assigned. (The space optimized buffer may
+    // move existing elements when it grows, so move construction is not checked here.)
+    emplace_counter::reset();
+    cb.emplace_back(1, 2);
+    cb.emplace_front(3, 4);
+    BOOST_TEST_EQ(emplace_counter::arg_ctor, 2);
+    BOOST_TEST_EQ(emplace_counter::copy_ctor, 0);
+    BOOST_TEST_EQ(emplace_counter::copy_assign, 0);
+    BOOST_TEST_EQ(emplace_counter::move_assign, 0);
+    BOOST_TEST_EQ(emplace_counter::dtor, emplace_counter::move_ctor);
+    BOOST_TEST(cb.front().a == 3 && cb.front().b == 4);
+    BOOST_TEST(cb.back().a == 1 && cb.back().b == 2);
+
+    // Full: one temporary, move-assigned over the overwritten element, then destroyed.
+    emplace_counter::reset();
+    cb.emplace_back(5, 6);
+    BOOST_TEST_EQ(emplace_counter::arg_ctor, 1);
+    BOOST_TEST_EQ(emplace_counter::move_assign, 1);
+    BOOST_TEST_EQ(emplace_counter::dtor, 1);
+    BOOST_TEST_EQ(emplace_counter::copy_ctor + emplace_counter::move_ctor + emplace_counter::copy_assign, 0);
+    BOOST_TEST(cb.front().a == 1 && cb.back().a == 5);
+
+    emplace_counter::reset();
+    cb.emplace_front(7, 8);
+    BOOST_TEST_EQ(emplace_counter::arg_ctor, 1);
+    BOOST_TEST_EQ(emplace_counter::move_assign, 1);
+    BOOST_TEST_EQ(emplace_counter::dtor, 1);
+    BOOST_TEST_EQ(emplace_counter::copy_ctor + emplace_counter::move_ctor + emplace_counter::copy_assign, 0);
+    BOOST_TEST(cb.front().a == 7 && cb.back().a == 1);
+
+    // emplace_* return void, unlike the C++17 standard containers (nothing is inserted if the capacity is 0).
+    static_assert(std::is_void<decltype(cb.emplace_back(0, 0))>::value, "emplace_back returns void");
+    static_assert(std::is_void<decltype(cb.emplace_front(0, 0))>::value, "emplace_front returns void");
+}
+
+void emplace_move_only_test() {
+    // Move-only elements, default constructed in place (emplace with no arguments).
+    CB_CONTAINER<noncopyable_movable_noexcept_t> cb(2);
+    noncopyable_movable_noexcept_t::next_value = 1;
+    cb.emplace_back();  // value 1
+    cb.emplace_front(); // value 2
+    BOOST_TEST_EQ(cb.size(), 2u);
+    BOOST_TEST_EQ(cb.front().value(), 2);
+    BOOST_TEST_EQ(cb.back().value(), 1);
+    cb.emplace_back(); // value 3, overwrites 2
+    BOOST_TEST_EQ(cb.front().value(), 1);
+    BOOST_TEST_EQ(cb.back().value(), 3);
+    cb.emplace_front(); // value 4, overwrites 3
+    BOOST_TEST_EQ(cb.front().value(), 4);
+    BOOST_TEST_EQ(cb.back().value(), 1);
+    BOOST_TEST(!cb.front().is_moved() && !cb.back().is_moved());
+}
+
+void emplace_aliasing_test() {
+    // An argument referring to an element of the same buffer.
+    // Full buffer: the temporary is built before the element is overwritten.
+    CB_CONTAINER<std::string> cb(3);
+    cb.push_back(std::string(30, 'a'));
+    cb.push_back(std::string(30, 'b'));
+    cb.push_back(std::string(30, 'c'));
+    cb.emplace_back(cb.front());  // overwrites "a..." with a copy of it
+    BOOST_TEST(cb[0] == std::string(30, 'b') && cb[1] == std::string(30, 'c') && cb[2] == std::string(30, 'a'));
+    cb.emplace_front(cb.back());  // overwrites "a..." with a copy of it
+    BOOST_TEST(cb[0] == std::string(30, 'a') && cb[1] == std::string(30, 'b') && cb[2] == std::string(30, 'c'));
+
+    // Growing buffer: for the space optimized buffer some of these calls reallocate, which must not
+    // leave the argument dangling. emplace_back and emplace_front are tested separately so that each
+    // of them is the call that triggers reallocation.
+    CB_CONTAINER<std::string> cb2(100);
+    cb2.push_back(std::string(30, 'x'));
+    for (int i = 0; i < 40; ++i)
+        cb2.emplace_back(cb2.front());
+    BOOST_TEST_EQ(cb2.size(), 41u);
+    BOOST_TEST(std::count(cb2.begin(), cb2.end(), std::string(30, 'x')) == 41);
+
+    CB_CONTAINER<std::string> cb3(100);
+    cb3.push_back(std::string(30, 'y'));
+    for (int i = 0; i < 40; ++i)
+        cb3.emplace_front(cb3.back());
+    BOOST_TEST_EQ(cb3.size(), 41u);
+    BOOST_TEST(std::count(cb3.begin(), cb3.end(), std::string(30, 'y')) == 41);
+}
+
+#if !defined(BOOST_NO_EXCEPTIONS)
+void emplace_throwing_assignment_test() {
+    // Full buffer: the temporary is constructed, then the move assignment throws.
+    // MyInteger has no move assignment, so its copy assignment is used; trigger 2 lets the
+    // constructor succeed and makes the assignment throw. The overwritten element is left in
+    // whatever state the assignment leaves it (MyInteger's is unusable), so only the other
+    // elements and the buffer's structure are checked.
+    CB_CONTAINER<MyInteger> cb(3);
+    cb.push_back(1);
+    cb.push_back(2);
+    cb.push_back(3);
+    MyInteger::set_exception_trigger(2);
+    BOOST_TEST_THROWS(cb.emplace_back(4), std::exception); // overwrites the front element
+    BOOST_TEST_EQ(cb.size(), 3u);
+    BOOST_TEST(cb[1] == 2 && cb[2] == 3);
+
+    CB_CONTAINER<MyInteger> cb2(3);
+    cb2.push_back(1);
+    cb2.push_back(2);
+    cb2.push_back(3);
+    MyInteger::set_exception_trigger(2);
+    BOOST_TEST_THROWS(cb2.emplace_front(0), std::exception); // overwrites the back element
+    BOOST_TEST_EQ(cb2.size(), 3u);
+    BOOST_TEST(cb2[0] == 1 && cb2[1] == 2); // m_first was restored
+    MyInteger::set_exception_trigger(0);
+}
+#endif // #if !defined(BOOST_NO_EXCEPTIONS)
+
+void emplace_sequence_test() {
+    // A long mixed sequence of operations, checked against a std::deque model of a circular buffer.
+    const std::size_t capacity = 5;
+    CB_CONTAINER<std::pair<int, int> > cb(capacity);
+    std::deque<std::pair<int, int> > model;
+    for (int i = 0; i < 300; ++i) {
+        switch ((i * 7 + i / 11) % 6) {
+        case 0:
+        case 1:
+            cb.emplace_back(i, -i);
+            model.push_back(std::make_pair(i, -i));
+            if (model.size() > capacity)
+                model.pop_front();
+            break;
+        case 2:
+        case 3:
+            cb.emplace_front(i, -i);
+            model.push_front(std::make_pair(i, -i));
+            if (model.size() > capacity)
+                model.pop_back();
+            break;
+        case 4:
+            if (!model.empty()) {
+                cb.pop_back();
+                model.pop_back();
+            }
+            break;
+        default:
+            if (!model.empty()) {
+                cb.pop_front();
+                model.pop_front();
+            }
+            break;
+        }
+        BOOST_TEST_EQ(cb.size(), model.size());
+        BOOST_TEST(std::equal(model.begin(), model.end(), cb.begin()));
+    }
+}
+
+void check_containers_exception_specifications() {
+    BOOST_TEST(std::is_nothrow_default_constructible<CB_CONTAINER<int> >::value);
+    BOOST_TEST(std::is_nothrow_move_assignable<CB_CONTAINER<int> >::value);
+    BOOST_TEST(std::is_nothrow_move_constructible<CB_CONTAINER<int> >::value);
 }
 
 // add common tests into a test suite
@@ -2467,6 +2686,10 @@ void run_common_tests()
     swap_test();
     push_back_test();
     pop_back_test();
+    emplace_test();
+#if !defined(BOOST_NO_EXCEPTIONS)
+    emplace_exception_test();
+#endif
     insert_test();
     insert_n_test();
     insert_range_test();
@@ -2490,8 +2713,13 @@ void run_common_tests()
     move_container_on_cpp11();
     move_container_values_noexcept();
     check_containers_exception_specifications();
-#if !defined(BOOST_NO_CXX11_ALLOCATOR)
-    cxx11_allocator_test();
+    emplace_special_members_test();
+    emplace_move_only_test();
+    emplace_aliasing_test();
+#if !defined(BOOST_NO_EXCEPTIONS)
+    emplace_throwing_assignment_test();
 #endif
+    emplace_sequence_test();
+    cxx11_allocator_test();
 }
 

@@ -15,8 +15,7 @@
     #pragma once
 #endif
 
-#include <boost/type_traits/is_same.hpp>
-#include <boost/config/workaround.hpp>
+#include <type_traits>
 
 namespace boost {
 
@@ -37,22 +36,22 @@ circular_buffer<T, Alloc> {
 public:
 // Typedefs
 
-    typedef typename circular_buffer<T, Alloc>::value_type value_type;
-    typedef typename circular_buffer<T, Alloc>::pointer pointer;
-    typedef typename circular_buffer<T, Alloc>::const_pointer const_pointer;
-    typedef typename circular_buffer<T, Alloc>::reference reference;
-    typedef typename circular_buffer<T, Alloc>::const_reference const_reference;
-    typedef typename circular_buffer<T, Alloc>::size_type size_type;
-    typedef typename circular_buffer<T, Alloc>::difference_type difference_type;
-    typedef typename circular_buffer<T, Alloc>::allocator_type allocator_type;
-    typedef typename circular_buffer<T, Alloc>::const_iterator const_iterator;
-    typedef typename circular_buffer<T, Alloc>::iterator iterator;
-    typedef typename circular_buffer<T, Alloc>::const_reverse_iterator const_reverse_iterator;
-    typedef typename circular_buffer<T, Alloc>::reverse_iterator reverse_iterator;
-    typedef typename circular_buffer<T, Alloc>::array_range array_range;
-    typedef typename circular_buffer<T, Alloc>::const_array_range const_array_range;
-    typedef typename circular_buffer<T, Alloc>::param_value_type param_value_type;
-    typedef typename circular_buffer<T, Alloc>::rvalue_type rvalue_type;
+    using value_type = typename circular_buffer<T, Alloc>::value_type;
+    using pointer = typename circular_buffer<T, Alloc>::pointer;
+    using const_pointer = typename circular_buffer<T, Alloc>::const_pointer;
+    using reference = typename circular_buffer<T, Alloc>::reference;
+    using const_reference = typename circular_buffer<T, Alloc>::const_reference;
+    using size_type = typename circular_buffer<T, Alloc>::size_type;
+    using difference_type = typename circular_buffer<T, Alloc>::difference_type;
+    using allocator_type = typename circular_buffer<T, Alloc>::allocator_type;
+    using const_iterator = typename circular_buffer<T, Alloc>::const_iterator;
+    using iterator = typename circular_buffer<T, Alloc>::iterator;
+    using const_reverse_iterator = typename circular_buffer<T, Alloc>::const_reverse_iterator;
+    using reverse_iterator = typename circular_buffer<T, Alloc>::reverse_iterator;
+    using array_range = typename circular_buffer<T, Alloc>::array_range;
+    using const_array_range = typename circular_buffer<T, Alloc>::const_array_range;
+    using param_value_type = typename circular_buffer<T, Alloc>::param_value_type;
+    using rvalue_type = typename circular_buffer<T, Alloc>::rvalue_type;
     //typedef typename circular_buffer<T, Alloc>::return_value_type return_value_type;
 
 /* <pre> is not passed through to html or pdf. So <br> is used in code section below.  Ugly :-(
@@ -100,7 +99,7 @@ public:<br>
   <code>circular_buffer</a></code>.
 </p>
     */
-    typedef cb_details::capacity_control<size_type> capacity_type;
+    using capacity_type = cb_details::capacity_control<size_type>;
 
 // Inherited
 
@@ -121,12 +120,7 @@ public:<br>
     using circular_buffer<T, Alloc>::max_size;
     using circular_buffer<T, Alloc>::empty;
 
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x564))
-    reference operator [] (size_type n) { return circular_buffer<T, Alloc>::operator[](n); }
-    const_reference operator [] (size_type n) const { return circular_buffer<T, Alloc>::operator[](n); }
-#else
     using circular_buffer<T, Alloc>::operator[];
-#endif
 
 private:
 // Member variables
@@ -150,7 +144,7 @@ public:
              Constant (in the size of the <code>circular_buffer_space_optimized</code>).
         \sa <code>empty()</code>
     */
-    bool full() const BOOST_NOEXCEPT { return m_capacity_ctrl == size(); }
+    bool full() const noexcept { return m_capacity_ctrl == size(); }
 
     /*! \brief Get the maximum number of elements which can be inserted into the
                <code>circular_buffer_space_optimized</code> without overwriting any of already stored elements.
@@ -164,7 +158,7 @@ public:
              Constant (in the size of the <code>circular_buffer_space_optimized</code>).
         \sa <code>capacity()</code>, <code>size()</code>, <code>max_size()</code>
     */
-    size_type reserve() const BOOST_NOEXCEPT { return m_capacity_ctrl - size(); }
+    size_type reserve() const noexcept { return m_capacity_ctrl - size(); }
 
     //! Get the capacity of the <code>circular_buffer_space_optimized</code>.
     /*!
@@ -180,7 +174,7 @@ public:
         \sa <code>reserve()</code>, <code>size()</code>, <code>max_size()</code>,
             <code>set_capacity(const capacity_type&)</code>
     */
-    const capacity_type& capacity() const BOOST_NOEXCEPT { return m_capacity_ctrl; }
+    const capacity_type& capacity() const noexcept { return m_capacity_ctrl; }
 
 #if defined(BOOST_CB_TEST)
 
@@ -189,7 +183,7 @@ public:
        \note This method is not intended to be used directly by the user.
              It is defined only for testing purposes.
     */
-    size_type internal_capacity() const BOOST_NOEXCEPT { return circular_buffer<T, Alloc>::capacity(); }
+    size_type internal_capacity() const noexcept { return circular_buffer<T, Alloc>::capacity(); }
 
 #endif // #if defined(BOOST_CB_TEST)
 
@@ -349,7 +343,7 @@ public:
         \warning Since Boost version 1.36 the behaviour of this constructor has changed. Now it creates a space
                  optimized circular buffer with zero capacity.
     */
-    explicit circular_buffer_space_optimized(const allocator_type& alloc = allocator_type()) BOOST_NOEXCEPT
+    explicit circular_buffer_space_optimized(const allocator_type& alloc = allocator_type()) noexcept
     : circular_buffer<T, Alloc>(0, alloc)
     , m_capacity_ctrl(0) {}
 
@@ -432,22 +426,19 @@ public:
     : circular_buffer<T, Alloc>(cb.begin(), cb.end(), cb.get_allocator())
     , m_capacity_ctrl(cb.m_capacity_ctrl) {}
 
-#ifndef BOOST_NO_CXX11_RVALUE_REFERENCES
     //! The move constructor.
     /*! \brief Move constructs a <code>circular_buffer_space_optimized</code> from <code>cb</code>, 
                 leaving <code>cb</code> empty.
-        \pre C++ compiler with rvalue references support.
         \post <code>cb.empty()</code>
         \param cb <code>circular_buffer</code> to 'steal' value from.
         \throws Nothing.
         \par Constant.
     */
-    circular_buffer_space_optimized(circular_buffer_space_optimized<T, Alloc>&& cb) BOOST_NOEXCEPT
+    circular_buffer_space_optimized(circular_buffer_space_optimized<T, Alloc>&& cb) noexcept
     : circular_buffer<T, Alloc>()
     , m_capacity_ctrl(0) {
         cb.swap(*this);
     }
-#endif // BOOST_NO_CXX11_RVALUE_REFERENCES
 
     //! Create a full space optimized circular buffer filled with a copy of the range.
     /*!
@@ -505,11 +496,11 @@ public:
     circular_buffer_space_optimized(capacity_type capacity_ctrl, InputIterator first, InputIterator last,
         const allocator_type& alloc = allocator_type())
     : circular_buffer<T, Alloc>(
-        init_capacity(capacity_ctrl, first, last, is_integral<InputIterator>()),
+        init_capacity(capacity_ctrl, first, last, std::is_integral<InputIterator>()),
         first, last, alloc)
     , m_capacity_ctrl(capacity_ctrl) {
         reduce_capacity(
-            is_same< BOOST_DEDUCED_TYPENAME std::iterator_traits<InputIterator>::iterator_category, std::input_iterator_tag >());
+            std::is_same< typename std::iterator_traits<InputIterator>::iterator_category, std::input_iterator_tag >());
     }
 
 #if defined(BOOST_CB_NEVER_DEFINED)
@@ -568,22 +559,19 @@ public:
         return *this;
     }
 
-#ifndef BOOST_NO_CXX11_RVALUE_REFERENCES
     /*! \brief Move assigns content of <code>cb</code> to <code>*this</code>, leaving <code>cb</code> empty.
-        \pre C++ compiler with rvalue references support.
         \post <code>cb.empty()</code>
         \param cb <code>circular_buffer</code> to 'steal' value from.
         \throws Nothing.
         \par Complexity
              Constant.
     */
-    circular_buffer_space_optimized<T, Alloc>& operator = (circular_buffer_space_optimized<T, Alloc>&& cb) BOOST_NOEXCEPT {
+    circular_buffer_space_optimized<T, Alloc>& operator = (circular_buffer_space_optimized<T, Alloc>&& cb) noexcept {
         cb.swap(*this); // now `this` holds `cb`
         circular_buffer<T, Alloc>(get_allocator()) // temporary that holds initial `cb` allocator
             .swap(cb); // makes `cb` empty
         return *this;
     }
-#endif // BOOST_NO_CXX11_RVALUE_REFERENCES
 
 
     //! Assign <code>n</code> items into the space optimized circular buffer.
@@ -751,7 +739,7 @@ public:
     */
     // Note link does not work right.  Asked on Doxygen forum for advice 23 May 2103.
 
-    void swap(circular_buffer_space_optimized<T, Alloc>& cb) BOOST_NOEXCEPT {
+    void swap(circular_buffer_space_optimized<T, Alloc>& cb) noexcept {
         std::swap(m_capacity_ctrl, cb.m_capacity_ctrl);
         circular_buffer<T, Alloc>::swap(cb);
     }
@@ -802,7 +790,7 @@ public:
     */
     void push_back(rvalue_type item) {
         check_low_capacity();
-        circular_buffer<T, Alloc>::push_back(boost::move(item));
+        circular_buffer<T, Alloc>::push_back(std::move(item));
     }
 
     //! Insert a new element at the end of the space optimized circular buffer.
@@ -877,7 +865,7 @@ public:
     */
     void push_front(rvalue_type item) {
         check_low_capacity();
-        circular_buffer<T, Alloc>::push_front(boost::move(item));
+        circular_buffer<T, Alloc>::push_front(std::move(item));
     }
 
     //! Insert a new element at the beginning of the space optimized circular buffer.
@@ -903,6 +891,77 @@ public:
     void push_front() {
         check_low_capacity();
         circular_buffer<T, Alloc>::push_front();
+    }
+
+    //! Construct a new element in place at the end of the space optimized circular buffer.
+    /*!
+        \post if <code>capacity().%capacity() > 0</code> then <code>back()</code> is the element constructed from
+              <code>std::forward<Args>(args)...</code><br>
+              If the <code>circular_buffer_space_optimized</code> is full, the first element will be overwritten. If
+              the capacity is <code>0</code>, nothing will be inserted.<br><br>
+              The amount of allocated memory in the internal buffer may be predictively increased.
+        \param args The arguments forwarded to the constructor of the new element.
+        \throws "An allocation error" if memory is exhausted (<code>std::bad_alloc</code> if the standard allocator is
+                used).
+                Whatever <code>T::T(Args&&...)</code> throws.
+                Whatever <code>T::T(T&&)</code> or <code>T::operator = (T&&)</code> throws.
+        \par Exception Safety
+             Basic.
+        \par Iterator Invalidation
+             Invalidates all iterators pointing to the <code>circular_buffer_space_optimized</code> (except iterators
+             equal to <code>end()</code>).
+        \par Complexity
+             Linear (in the size of the <code>circular_buffer_space_optimized</code>).
+        \sa <code>\link push_back() push_back(const_reference)\endlink</code>, <code>emplace_front()</code>,
+            <code>pop_back()</code>
+    */
+    template <class... Args>
+    void emplace_back(Args&&... args) {
+        if (low_capacity_reallocates()) {
+            // Growing moves the elements to new storage, and an argument may refer to one of them,
+            // so construct the new element before reallocating.
+            value_type item(std::forward<Args>(args)...);
+            check_low_capacity();
+            circular_buffer<T, Alloc>::emplace_back(std::move(item));
+        } else {
+            check_low_capacity();
+            circular_buffer<T, Alloc>::emplace_back(std::forward<Args>(args)...);
+        }
+    }
+
+    //! Construct a new element in place at the beginning of the space optimized circular buffer.
+    /*!
+        \post if <code>capacity().%capacity() > 0</code> then <code>front()</code> is the element constructed from
+              <code>std::forward<Args>(args)...</code><br>
+              If the <code>circular_buffer_space_optimized</code> is full, the last element will be overwritten. If
+              the capacity is <code>0</code>, nothing will be inserted.<br><br>
+              The amount of allocated memory in the internal buffer may be predictively increased.
+        \param args The arguments forwarded to the constructor of the new element.
+        \throws "An allocation error" if memory is exhausted (<code>std::bad_alloc</code> if the standard allocator is
+                used).
+                Whatever <code>T::T(Args&&...)</code> throws.
+                Whatever <code>T::T(T&&)</code> or <code>T::operator = (T&&)</code> throws.
+        \par Exception Safety
+             Basic.
+        \par Iterator Invalidation
+             Invalidates all iterators pointing to the <code>circular_buffer_space_optimized</code> (except iterators
+             equal to <code>end()</code>).
+        \par Complexity
+             Linear (in the size of the <code>circular_buffer_space_optimized</code>).
+        \sa <code>\link push_front() push_front(const_reference)\endlink</code>, <code>emplace_back()</code>,
+            <code>pop_front()</code>
+    */
+    template <class... Args>
+    void emplace_front(Args&&... args) {
+        if (low_capacity_reallocates()) {
+            // See emplace_back().
+            value_type item(std::forward<Args>(args)...);
+            check_low_capacity();
+            circular_buffer<T, Alloc>::emplace_front(std::move(item));
+        } else {
+            check_low_capacity();
+            circular_buffer<T, Alloc>::emplace_front(std::forward<Args>(args)...);
+        }
     }
 
     //! Remove the last element from the space optimized circular buffer.
@@ -1023,7 +1082,7 @@ public:
     iterator insert(iterator pos, rvalue_type item) {
         size_type index = pos - begin();
         check_low_capacity();
-        return circular_buffer<T, Alloc>::insert(begin() + index, boost::move(item));
+        return circular_buffer<T, Alloc>::insert(begin() + index, std::move(item));
     }
 
     //! Insert an element at the specified position.
@@ -1157,7 +1216,7 @@ public:
     */
     template <class InputIterator>
     void insert(iterator pos, InputIterator first, InputIterator last) {
-        insert(pos, first, last, is_integral<InputIterator>());
+        insert(pos, first, last, std::is_integral<InputIterator>());
     }
 
     //! Insert an element before the specified position.
@@ -1234,7 +1293,7 @@ public:
     iterator rinsert(iterator pos, rvalue_type item) {
         size_type index = pos - begin();
         check_low_capacity();
-        return circular_buffer<T, Alloc>::rinsert(begin() + index, boost::move(item));
+        return circular_buffer<T, Alloc>::rinsert(begin() + index, std::move(item));
     }
 
     //! Insert an element before the specified position.
@@ -1370,7 +1429,7 @@ public:
     */
     template <class InputIterator>
     void rinsert(iterator pos, InputIterator first, InputIterator last) {
-        rinsert(pos, first, last, is_integral<InputIterator>());
+        rinsert(pos, first, last, std::is_integral<InputIterator>());
     }
 
     //! Remove an element at the specified position.
@@ -1540,6 +1599,12 @@ private:
     }
 
     /*! INTERNAL ONLY */
+    //! Would <code>check_low_capacity()</code> reallocate the internal buffer?
+    bool low_capacity_reallocates() const {
+        return size() == circular_buffer<T, Alloc>::capacity() && size() < m_capacity_ctrl.capacity();
+    }
+
+    /*! INTERNAL ONLY */
     void check_low_capacity(size_type n = 1) {
         size_type new_size = size() + n;
         size_type new_capacity = circular_buffer<T, Alloc>::capacity();
@@ -1573,12 +1638,12 @@ private:
     }
 
     /*! INTERNAL ONLY */
-    void reduce_capacity(const true_type&) {
+    void reduce_capacity(const std::true_type&) {
         circular_buffer<T, Alloc>::set_capacity((std::max)(m_capacity_ctrl.min_capacity(), size()));
     }
 
     /*! INTERNAL ONLY */
-    void reduce_capacity(const false_type&) {}
+    void reduce_capacity(const std::false_type&) {}
 
     /*! INTERNAL ONLY */
     static size_type init_capacity(const capacity_type& capacity_ctrl, size_type n) {
@@ -1589,21 +1654,17 @@ private:
     /*! INTERNAL ONLY */
     template <class IntegralType>
     static size_type init_capacity(const capacity_type& capacity_ctrl, IntegralType n, IntegralType,
-        const true_type&) {
+        const std::true_type&) {
         return init_capacity(capacity_ctrl, static_cast<size_type>(n));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
     static size_type init_capacity(const capacity_type& capacity_ctrl, Iterator first, Iterator last,
-        const false_type&) {
+        const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        return init_capacity(capacity_ctrl, first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
         return init_capacity(
-            capacity_ctrl, first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+            capacity_ctrl, first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
@@ -1624,13 +1685,13 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void insert(const iterator& pos, IntegralType n, IntegralType item, const true_type&) {
+    void insert(const iterator& pos, IntegralType n, IntegralType item, const std::true_type&) {
         insert(pos, static_cast<size_type>(n), static_cast<value_type>(item));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void insert(const iterator& pos, Iterator first, Iterator last, const false_type&) {
+    void insert(const iterator& pos, Iterator first, Iterator last, const std::false_type&) {
         size_type index = pos - begin();
         check_low_capacity(std::distance(first, last));
         circular_buffer<T, Alloc>::insert(begin() + index, first, last);
@@ -1638,13 +1699,13 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void rinsert(const iterator& pos, IntegralType n, IntegralType item, const true_type&) {
+    void rinsert(const iterator& pos, IntegralType n, IntegralType item, const std::true_type&) {
         rinsert(pos, static_cast<size_type>(n), static_cast<value_type>(item));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void rinsert(const iterator& pos, Iterator first, Iterator last, const false_type&) {
+    void rinsert(const iterator& pos, Iterator first, Iterator last, const std::false_type&) {
         size_type index = pos - begin();
         check_low_capacity(std::distance(first, last));
         circular_buffer<T, Alloc>::rinsert(begin() + index, first, last);
@@ -1669,7 +1730,6 @@ inline bool operator < (const circular_buffer_space_optimized<T, Alloc>& lhs,
         lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
-#if !defined(BOOST_NO_FUNCTION_TEMPLATE_ORDERING) || BOOST_WORKAROUND(BOOST_MSVC, BOOST_TESTED_AT(1310))
 
 //! Test two space optimized circular buffers for non-equality.
 template <class T, class Alloc>
@@ -1702,11 +1762,10 @@ inline bool operator >= (const circular_buffer_space_optimized<T, Alloc>& lhs,
 //! Swap the contents of two space optimized circular buffers.
 template <class T, class Alloc>
 inline void swap(circular_buffer_space_optimized<T, Alloc>& lhs,
-    circular_buffer_space_optimized<T, Alloc>& rhs) BOOST_NOEXCEPT {
+    circular_buffer_space_optimized<T, Alloc>& rhs) noexcept {
     lhs.swap(rhs);
 }
 
-#endif // #if !defined(BOOST_NO_FUNCTION_TEMPLATE_ORDERING) || BOOST_WORKAROUND(BOOST_MSVC, BOOST_TESTED_AT(1310))
 
 } // namespace boost
 

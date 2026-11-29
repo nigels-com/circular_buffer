@@ -12,8 +12,8 @@
 
 #include "common.ipp"
 
-typedef circular_buffer_space_optimized<MyInteger> cb_space_optimized;
-typedef cb_space_optimized::capacity_type capacity_ctrl;
+using cb_space_optimized = circular_buffer_space_optimized<MyInteger>;
+using capacity_ctrl = cb_space_optimized::capacity_type;
 
 // min_capacity test (it is useful to use a debug tool)
 void min_capacity_test() {
@@ -180,6 +180,31 @@ void iterator_invalidation_test() {
 #endif // #if BOOST_CB_ENABLE_DEBUG
 }
 
+void emplace_growth_test() {
+    // emplace grows the internal buffer as needed, within the capacity controller's limits.
+    cb_space_optimized cb(capacity_ctrl(16, 2));
+    BOOST_TEST(cb.internal_capacity() >= 2);
+    for (int i = 0; i < 10; ++i) {
+        if (i % 2)
+            cb.emplace_front(i);
+        else
+            cb.emplace_back(i);
+        BOOST_TEST_EQ(cb.size(), static_cast<cb_space_optimized::size_type>(i + 1));
+        BOOST_TEST(cb.size() <= cb.internal_capacity());
+        BOOST_TEST(cb.internal_capacity() <= cb.capacity().capacity());
+    }
+    // 9 7 5 3 1 0 2 4 6 8
+    BOOST_TEST(cb.front() == 9 && cb.back() == 8);
+    BOOST_TEST(cb[4] == 1 && cb[5] == 0);
+
+    // Once the maximum capacity is reached, emplace overwrites without growing further.
+    for (int i = 10; i < 30; ++i)
+        cb.emplace_back(i);
+    BOOST_TEST_EQ(cb.size(), 16u);
+    BOOST_TEST_EQ(cb.internal_capacity(), 16u);
+    BOOST_TEST(cb.front() == 14 && cb.back() == 29);
+}
+
 // test main
 int main()
 {
@@ -188,6 +213,7 @@ int main()
     capacity_control_test();
     specific_constructors_test();
     shrink_to_fit_test();
+    emplace_growth_test();
     iterator_invalidation_test();
     return boost::report_errors();
 }

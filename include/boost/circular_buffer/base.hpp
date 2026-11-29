@@ -19,28 +19,16 @@
 #endif
 
 #include <boost/config.hpp>
-#include <boost/concept_check.hpp>
-#include <boost/limits.hpp>
 #include <boost/core/allocator_access.hpp>
 #include <boost/core/empty_value.hpp>
-#include <boost/type_traits/is_stateless.hpp>
-#include <boost/type_traits/is_integral.hpp>
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
-#include <boost/type_traits/is_nothrow_move_assignable.hpp>
-#include <boost/type_traits/is_copy_constructible.hpp>
-#include <boost/type_traits/conditional.hpp>
-#include <boost/move/adl_move_swap.hpp>
-#include <boost/move/move.hpp>
 #include <algorithm>
-#include <iterator>
-#include <utility>
 #include <deque>
+#include <iterator>
+#include <limits>
 #include <stdexcept>
+#include <type_traits>
+#include <utility>
 
-#if BOOST_WORKAROUND(__MWERKS__, BOOST_TESTED_AT(0x3205))
-    #include <stddef.h>
-#endif
 
 namespace boost {
 
@@ -78,69 +66,58 @@ public cb_details::debug_iterator_registry,
 /*! \endcond */
 private empty_value<Alloc>
 {
-    typedef empty_value<Alloc> base;
+    using base = empty_value<Alloc>;
 
-  // Requirements
-    //BOOST_CLASS_REQUIRE(T, boost, SGIAssignableConcept);
-
-
-    //BOOST_CONCEPT_ASSERT((Assignable<T>));
-    //BOOST_CONCEPT_ASSERT((CopyConstructible<T>));
-    //BOOST_CONCEPT_ASSERT((DefaultConstructible<T>));
-
-    // Required if the circular_buffer will be compared with anther container.
-    //BOOST_CONCEPT_ASSERT((EqualityComparable<T>));
-    //BOOST_CONCEPT_ASSERT((LessThanComparable<T>));
 
 public:
 // Basic types
     
     //! The type of this <code>circular_buffer</code>.
-    typedef circular_buffer<T, Alloc> this_type;
+    using this_type = circular_buffer<T, Alloc>;
 
     //! The type of elements stored in the <code>circular_buffer</code>.
-    typedef typename Alloc::value_type value_type;
+    using value_type = typename Alloc::value_type;
 
     //! A pointer to an element.
-    typedef typename allocator_pointer<Alloc>::type pointer;
+    using pointer = typename allocator_pointer<Alloc>::type;
 
     //! A const pointer to the element.
-    typedef typename allocator_const_pointer<Alloc>::type const_pointer;
+    using const_pointer = typename allocator_const_pointer<Alloc>::type;
 
     //! A reference to an element.
-    typedef value_type& reference;
+    using reference = value_type&;
 
     //! A const reference to an element.
-    typedef const value_type& const_reference;
+    using const_reference = const value_type&;
 
     //! The distance type.
     /*!
         (A signed integral type used to represent the distance between two iterators.)
     */
-    typedef typename allocator_difference_type<Alloc>::type difference_type;
+    using difference_type = typename allocator_difference_type<Alloc>::type;
 
     //! The size type.
     /*!
         (An unsigned integral type that can represent any non-negative value of the container's distance type.)
     */
-    typedef typename allocator_size_type<Alloc>::type size_type;
+    using size_type = typename allocator_size_type<Alloc>::type;
 
     //! The type of an allocator used in the <code>circular_buffer</code>.
-    typedef Alloc allocator_type;
+    using allocator_type = Alloc;
 
 // Iterators
 
     //! A const (random access) iterator used to iterate through the <code>circular_buffer</code>.
-    typedef cb_details::iterator< circular_buffer<T, Alloc>, cb_details::const_traits<Alloc> > const_iterator;
+    using const_iterator = cb_details::iterator< circular_buffer<T, Alloc>, cb_details::const_traits<Alloc> >;
 
     //! A (random access) iterator used to iterate through the <code>circular_buffer</code>.
-    typedef cb_details::iterator< circular_buffer<T, Alloc>, cb_details::nonconst_traits<Alloc> > iterator;
+    using iterator = cb_details::iterator< circular_buffer<T, Alloc>, cb_details::nonconst_traits<Alloc> >;
 
     //! A const iterator used to iterate backwards through a <code>circular_buffer</code>.
-    typedef std::reverse_iterator<const_iterator> const_reverse_iterator;
+    using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
     //! An iterator used to iterate backwards through a <code>circular_buffer</code>.
-    typedef std::reverse_iterator<iterator> reverse_iterator;
+    using reverse_iterator = std::reverse_iterator<iterator>;
 
 // Container specific types
 
@@ -150,7 +127,7 @@ public:
         its first element is a pointer to a beginning of an array and its second element represents
         a size of the array.)
     */
-    typedef std::pair<pointer, size_type> array_range;
+    using array_range = std::pair<pointer, size_type>;
 
     //! A range of a const array.
     /*!
@@ -158,7 +135,7 @@ public:
         its first element is a pointer to a beginning of a const array and its second element represents
         a size of the const array.)
     */
-    typedef std::pair<const_pointer, size_type> const_array_range;
+    using const_array_range = std::pair<const_pointer, size_type>;
 
     //! The capacity type.
     /*!
@@ -167,16 +144,15 @@ public:
     */
     // <a href="space_optimized.html"><code>circular_buffer_space_optimized</code></a>.)
 
-    typedef size_type capacity_type;
+    using capacity_type = size_type;
 
 // Helper types
 
     //! A type representing the "best" way to pass the value_type to a method.
-    typedef const value_type& param_value_type;
+    using param_value_type = const value_type&;
 
     //! A type representing rvalue from param type.
-    //! On compilers without rvalue references support this type is the Boost.Moves type used for emulation.
-    typedef BOOST_RV_REF(value_type) rvalue_type;
+    using rvalue_type = value_type&&;
 
 private:
 // Member variables
@@ -197,12 +173,7 @@ private:
     size_type m_size;
 
 // Friends
-#if defined(BOOST_NO_MEMBER_TEMPLATE_FRIENDS)
-    friend iterator;
-    friend const_iterator;
-#else
     template <class Buff, class Traits> friend struct cb_details::iterator;
-#endif
 
 public:
 // Allocator
@@ -219,7 +190,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>get_allocator()</code> for obtaining an allocator %reference.
     */
-    allocator_type get_allocator() const BOOST_NOEXCEPT { return alloc(); }
+    allocator_type get_allocator() const noexcept { return alloc(); }
 
     //! Get the allocator reference.
     /*!
@@ -235,7 +206,7 @@ public:
               although use of stateful allocators in STL is discouraged.
         \sa <code>get_allocator() const</code>
     */
-    allocator_type& get_allocator() BOOST_NOEXCEPT { return alloc(); }
+    allocator_type& get_allocator() noexcept { return alloc(); }
 
 // Element access
 
@@ -253,7 +224,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>end()</code>, <code>rbegin()</code>, <code>rend()</code>
     */
-    iterator begin() BOOST_NOEXCEPT { return iterator(this, empty() ? 0 : m_first); }
+    iterator begin() noexcept { return iterator(this, empty() ? nullptr : m_first); }
 
     //! Get the iterator pointing to the end of the <code>circular_buffer</code>.
     /*!
@@ -269,7 +240,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>begin()</code>, <code>rbegin()</code>, <code>rend()</code>
     */
-    iterator end() BOOST_NOEXCEPT { return iterator(this, 0); }
+    iterator end() noexcept { return iterator(this, nullptr); }
 
     //! Get the const iterator pointing to the beginning of the <code>circular_buffer</code>.
     /*!
@@ -285,9 +256,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>end() const</code>, <code>rbegin() const</code>, <code>rend() const</code>
     */
-    const_iterator begin() const BOOST_NOEXCEPT { return const_iterator(this, empty() ? 0 : m_first); }
+    const_iterator begin() const noexcept { return const_iterator(this, empty() ? nullptr : m_first); }
 
-    const_iterator cbegin() const BOOST_NOEXCEPT { return begin(); }
+    const_iterator cbegin() const noexcept { return begin(); }
     //! Get the const iterator pointing to the end of the <code>circular_buffer</code>.
     /*!
         \return A const random access iterator pointing to the element "one behind" the last element of the <code>
@@ -302,9 +273,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>begin() const</code>, <code>rbegin() const</code>, <code>rend() const</code>
     */
-    const_iterator end() const BOOST_NOEXCEPT { return const_iterator(this, 0); }
+    const_iterator end() const noexcept { return const_iterator(this, nullptr); }
 
-    const_iterator cend() const BOOST_NOEXCEPT { return end(); }
+    const_iterator cend() const noexcept { return end(); }
     //! Get the iterator pointing to the beginning of the "reversed" <code>circular_buffer</code>.
     /*!
         \return A reverse random access iterator pointing to the last element of the <code>circular_buffer</code>.
@@ -319,7 +290,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rend()</code>, <code>begin()</code>, <code>end()</code>
     */
-    reverse_iterator rbegin() BOOST_NOEXCEPT { return reverse_iterator(end()); }
+    reverse_iterator rbegin() noexcept { return reverse_iterator(end()); }
 
     //! Get the iterator pointing to the end of the "reversed" <code>circular_buffer</code>.
     /*!
@@ -335,7 +306,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rbegin()</code>, <code>begin()</code>, <code>end()</code>
     */
-    reverse_iterator rend() BOOST_NOEXCEPT { return reverse_iterator(begin()); }
+    reverse_iterator rend() noexcept { return reverse_iterator(begin()); }
 
     //! Get the const iterator pointing to the beginning of the "reversed" <code>circular_buffer</code>.
     /*!
@@ -351,7 +322,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rend() const</code>, <code>begin() const</code>, <code>end() const</code>
     */
-    const_reverse_iterator rbegin() const BOOST_NOEXCEPT { return const_reverse_iterator(end()); }
+    const_reverse_iterator rbegin() const noexcept { return const_reverse_iterator(end()); }
 
     //! Get the const iterator pointing to the end of the "reversed" <code>circular_buffer</code>.
     /*!
@@ -367,7 +338,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rbegin() const</code>, <code>begin() const</code>, <code>end() const</code>
     */
-    const_reverse_iterator rend() const BOOST_NOEXCEPT { return const_reverse_iterator(begin()); }
+    const_reverse_iterator rend() const noexcept { return const_reverse_iterator(begin()); }
 
     //! Get the element at the <code>index</code> position.
     /*!
@@ -649,7 +620,7 @@ public:
     */
     pointer linearize() {
         if (empty())
-            return 0;
+            return nullptr;
         if (m_first < m_last || m_last == m_buff)
             return m_first;
         pointer src = m_first;
@@ -668,12 +639,12 @@ public:
                         break;
                     }
                     if (is_uninitialized(dest)) {
-                        boost::allocator_construct(alloc(), boost::to_address(dest), boost::move_if_noexcept(*src));
+                        boost::allocator_construct(alloc(), boost::to_address(dest), std::move_if_noexcept(*src));
                         ++constructed;
                     } else {
-                        value_type tmp = boost::move_if_noexcept(*src); 
-                        replace(src, boost::move_if_noexcept(*dest));
-                        replace(dest, boost::move(tmp));
+                        value_type tmp = std::move_if_noexcept(*src); 
+                        replace(src, std::move_if_noexcept(*dest));
+                        replace(dest, std::move(tmp));
                     }
                 }
             }
@@ -708,7 +679,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>linearize()</code>, <code>array_one()</code>, <code>array_two()</code>
     */
-    bool is_linearized() const BOOST_NOEXCEPT { return m_first < m_last || m_last == m_buff; }
+    bool is_linearized() const noexcept { return m_first < m_last || m_last == m_buff; }
 
     //! Rotate elements in the <code>circular_buffer</code>.
     /*!
@@ -739,7 +710,7 @@ public:
     */
     void rotate(const_iterator new_begin) {
         BOOST_CB_ASSERT(new_begin.is_valid(this)); // check for uninitialized or invalidated iterator
-        BOOST_CB_ASSERT(new_begin.m_it != 0);      // check for iterator pointing to end()
+        BOOST_CB_ASSERT(new_begin.m_it != nullptr);      // check for iterator pointing to end()
         if (full()) {
             m_first = m_last = const_cast<pointer>(new_begin.m_it);
         } else {
@@ -747,12 +718,12 @@ public:
             difference_type n = new_begin - begin();
             if (m < n) {
                 for (; m > 0; --m) {
-                    push_front(boost::move_if_noexcept(back()));
+                    push_front(std::move_if_noexcept(back()));
                     pop_back();
                 }
             } else {
                 for (; n > 0; --n) {
-                    push_back(boost::move_if_noexcept(front()));
+                    push_back(std::move_if_noexcept(front()));
                     pop_front();
                 }
             }
@@ -774,7 +745,7 @@ public:
         \sa <code>capacity()</code>, <code>max_size()</code>, <code>reserve()</code>,
             <code>\link resize() resize(size_type, const_reference)\endlink</code>
     */
-    size_type size() const BOOST_NOEXCEPT { return m_size; }
+    size_type size() const noexcept { return m_size; }
 
     /*! \brief Get the largest possible size or capacity of the <code>circular_buffer</code>. (It depends on
                allocator's %max_size()).
@@ -788,7 +759,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>size()</code>, <code>capacity()</code>, <code>reserve()</code>
     */
-    size_type max_size() const BOOST_NOEXCEPT {
+    size_type max_size() const noexcept {
         return (std::min<size_type>)(boost::allocator_max_size(alloc()), (std::numeric_limits<difference_type>::max)());
     }
 
@@ -805,7 +776,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>full()</code>
     */
-    bool empty() const BOOST_NOEXCEPT { return size() == 0; }
+    bool empty() const noexcept { return size() == 0; }
 
     //! Is the <code>circular_buffer</code> full?
     /*!
@@ -820,7 +791,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>empty()</code>
     */
-    bool full() const BOOST_NOEXCEPT { return capacity() == size(); }
+    bool full() const noexcept { return capacity() == size(); }
 
     /*! \brief Get the maximum number of elements which can be inserted into the <code>circular_buffer</code> without
                overwriting any of already stored elements.
@@ -834,7 +805,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>capacity()</code>, <code>size()</code>, <code>max_size()</code>
     */
-    size_type reserve() const BOOST_NOEXCEPT { return capacity() - size(); }
+    size_type reserve() const noexcept { return capacity() - size(); }
 
     //! Get the capacity of the <code>circular_buffer</code>.
     /*!
@@ -849,7 +820,7 @@ public:
         \sa <code>reserve()</code>, <code>size()</code>, <code>max_size()</code>,
             <code>set_capacity(capacity_type)</code>
     */
-    capacity_type capacity() const BOOST_NOEXCEPT { return m_end - m_buff; }
+    capacity_type capacity() const noexcept { return m_end - m_buff; }
 
     //! Change the capacity of the <code>circular_buffer</code>.
     /*! 
@@ -1021,8 +992,8 @@ public:
         \sa <code>circular_buffer(capacity_type, const allocator_type& alloc)</code>,
             <code>set_capacity(capacity_type)</code>
     */
-    explicit circular_buffer(const allocator_type& alloc = allocator_type()) BOOST_NOEXCEPT
-    : base(boost::empty_init_t(), alloc), m_buff(0), m_end(0), m_first(0), m_last(0), m_size(0) {}
+    explicit circular_buffer(const allocator_type& alloc = allocator_type()) noexcept
+    : base(boost::empty_init_t(), alloc), m_buff(nullptr), m_end(nullptr), m_first(nullptr), m_last(nullptr), m_size(0) {}
 
     //! Create an empty <code>circular_buffer</code> with the specified capacity.
     /*!
@@ -1114,20 +1085,17 @@ public:
             m_last = m_buff;
     }
     
-#ifndef BOOST_NO_CXX11_RVALUE_REFERENCES
     //! The move constructor.
     /*! \brief Move constructs a <code>circular_buffer</code> from <code>cb</code>, leaving <code>cb</code> empty.
-        \pre C++ compiler with rvalue references support.
         \post <code>cb.empty()</code>
         \param cb <code>circular_buffer</code> to 'steal' value from.
         \throws Nothing.
         \par Constant.
     */
-    circular_buffer(circular_buffer<T, Alloc>&& cb) BOOST_NOEXCEPT
-    : base(boost::empty_init_t(), cb.get_allocator()), m_buff(0), m_end(0), m_first(0), m_last(0), m_size(0) {
+    circular_buffer(circular_buffer<T, Alloc>&& cb) noexcept
+    : base(boost::empty_init_t(), cb.get_allocator()), m_buff(nullptr), m_end(nullptr), m_first(nullptr), m_last(nullptr), m_size(0) {
         cb.swap(*this);
     }
-#endif // BOOST_NO_CXX11_RVALUE_REFERENCES
 
     //! Create a full <code>circular_buffer</code> filled with a copy of the range.
     /*!
@@ -1148,7 +1116,7 @@ public:
     template <class InputIterator>
     circular_buffer(InputIterator first, InputIterator last, const allocator_type& alloc = allocator_type())
     : base(boost::empty_init_t(), alloc) {
-        initialize(first, last, is_integral<InputIterator>());
+        initialize(first, last, std::is_integral<InputIterator>());
     }
 
     //! Create a <code>circular_buffer</code> with the specified capacity and filled with a copy of the range.
@@ -1178,7 +1146,7 @@ public:
     circular_buffer(capacity_type buffer_capacity, InputIterator first, InputIterator last,
         const allocator_type& alloc = allocator_type())
     : base(boost::empty_init_t(), alloc) {
-        initialize(buffer_capacity, first, last, is_integral<InputIterator>());
+        initialize(buffer_capacity, first, last, std::is_integral<InputIterator>());
     }
 
     //! The destructor.
@@ -1192,7 +1160,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>) for scalar types; linear for other types.
         \sa <code>clear()</code>
     */
-    ~circular_buffer() BOOST_NOEXCEPT {
+    ~circular_buffer() noexcept {
         destroy();
 #if BOOST_CB_ENABLE_DEBUG
         invalidate_all_iterators();
@@ -1237,22 +1205,19 @@ public:
         return *this;
     }
 
-#ifndef BOOST_NO_CXX11_RVALUE_REFERENCES
     /*! \brief Move assigns content of <code>cb</code> to <code>*this</code>, leaving <code>cb</code> empty.
-        \pre C++ compiler with rvalue references support.
         \post <code>cb.empty()</code>
         \param cb <code>circular_buffer</code> to 'steal' value from.
         \throws Nothing.
         \par Complexity
              Constant.
     */
-    circular_buffer<T, Alloc>& operator = (circular_buffer<T, Alloc>&& cb) BOOST_NOEXCEPT {
+    circular_buffer<T, Alloc>& operator = (circular_buffer<T, Alloc>&& cb) noexcept {
         cb.swap(*this); // now `this` holds `cb`
         circular_buffer<T, Alloc>(get_allocator()) // temporary that holds initial `cb` allocator
             .swap(cb); // makes `cb` empty
         return *this;
     }
-#endif // BOOST_NO_CXX11_RVALUE_REFERENCES
 
     //! Assign <code>n</code> items into the <code>circular_buffer</code>.
     /*!
@@ -1342,7 +1307,7 @@ public:
     */
     template <class InputIterator>
     void assign(InputIterator first, InputIterator last) {
-        assign(first, last, is_integral<InputIterator>());
+        assign(first, last, std::is_integral<InputIterator>());
     }
 
     //! Assign a copy of the range into the <code>circular_buffer</code> specifying the capacity.
@@ -1381,7 +1346,7 @@ public:
     */
     template <class InputIterator>
     void assign(capacity_type buffer_capacity, InputIterator first, InputIterator last) {
-        assign(buffer_capacity, first, last, is_integral<InputIterator>());
+        assign(buffer_capacity, first, last, std::is_integral<InputIterator>());
     }
 
     //! Swap the contents of two <code>circular_buffer</code>s.
@@ -1401,13 +1366,14 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>swap(circular_buffer<T, Alloc>&, circular_buffer<T, Alloc>&)</code>
     */
-    void swap(circular_buffer<T, Alloc>& cb) BOOST_NOEXCEPT {
-        swap_allocator(cb, is_stateless<allocator_type>());
-        adl_move_swap(m_buff, cb.m_buff);
-        adl_move_swap(m_end, cb.m_end);
-        adl_move_swap(m_first, cb.m_first);
-        adl_move_swap(m_last, cb.m_last);
-        adl_move_swap(m_size, cb.m_size);
+    void swap(circular_buffer<T, Alloc>& cb) noexcept {
+        swap_allocator(cb, std::is_empty<allocator_type>());
+        using std::swap;
+        swap(m_buff, cb.m_buff);
+        swap(m_end, cb.m_end);
+        swap(m_first, cb.m_first);
+        swap(m_last, cb.m_last);
+        swap(m_size, cb.m_size);
 #if BOOST_CB_ENABLE_DEBUG
         invalidate_all_iterators();
         cb.invalidate_all_iterators();
@@ -1417,34 +1383,34 @@ public:
 // push and pop
 private:
     /*! INTERNAL ONLY */
-    template <class ValT>
-    void push_back_impl(ValT item) {
+    template <class V>
+    void push_back_impl(V&& item) {
         if (full()) {
             if (empty())
                 return;
-            replace(m_last, static_cast<ValT>(item));
+            replace(m_last, std::forward<V>(item));
             increment(m_last);
             m_first = m_last;
         } else {
-            boost::allocator_construct(alloc(), boost::to_address(m_last), static_cast<ValT>(item));
+            boost::allocator_construct(alloc(), boost::to_address(m_last), std::forward<V>(item));
             increment(m_last);
             ++m_size;
-        }        
+        }
     }
 
     /*! INTERNAL ONLY */
-    template <class ValT>
-    void push_front_impl(ValT item) {
+    template <class V>
+    void push_front_impl(V&& item) {
         BOOST_TRY {
             if (full()) {
                 if (empty())
                     return;
                 decrement(m_first);
-                replace(m_first, static_cast<ValT>(item));
+                replace(m_first, std::forward<V>(item));
                 m_last = m_first;
             } else {
                 decrement(m_first);
-                boost::allocator_construct(alloc(), boost::to_address(m_first), static_cast<ValT>(item));
+                boost::allocator_construct(alloc(), boost::to_address(m_first), std::forward<V>(item));
                 ++m_size;
             }
         } BOOST_CATCH(...) {
@@ -1473,10 +1439,10 @@ public:
             <code>pop_back()</code>, <code>pop_front()</code>
     */
     void push_back(param_value_type item) {
-        push_back_impl<param_value_type>(item);
+        push_back_impl(item);
     }
 
-    //! Insert a new element at the end of the <code>circular_buffer</code> using rvalue references or rvalues references emulation.
+    //! Insert a new element at the end of the <code>circular_buffer</code> using rvalue references.
     /*!
         \post if <code>capacity() > 0</code> then <code>back() == item</code><br>
               If the <code>circular_buffer</code> is full, the first element will be removed. If the capacity is
@@ -1494,7 +1460,7 @@ public:
             <code>pop_back()</code>, <code>pop_front()</code>
     */
     void push_back(rvalue_type item) {
-        push_back_impl<rvalue_type>(boost::move(item));
+        push_back_impl(std::move(item));
     }
 
     //! Insert a new default-constructed element at the end of the <code>circular_buffer</code>.
@@ -1516,7 +1482,7 @@ public:
     */
     void push_back() {
         value_type temp;
-        push_back(boost::move(temp));
+        push_back(std::move(temp));
     }
 
     //! Insert a new element at the beginning of the <code>circular_buffer</code>.
@@ -1537,10 +1503,10 @@ public:
             <code>pop_back()</code>, <code>pop_front()</code>
     */
     void push_front(param_value_type item) {
-        push_front_impl<param_value_type>(item);
+        push_front_impl(item);
     }
 
-    //! Insert a new element at the beginning of the <code>circular_buffer</code> using rvalue references or rvalues references emulation.
+    //! Insert a new element at the beginning of the <code>circular_buffer</code> using rvalue references.
     /*!
         \post if <code>capacity() > 0</code> then <code>front() == item</code><br>
               If the <code>circular_buffer</code> is full, the last element will be removed. If the capacity is
@@ -1558,7 +1524,7 @@ public:
             <code>pop_back()</code>, <code>pop_front()</code>
     */
     void push_front(rvalue_type item) {
-        push_front_impl<rvalue_type>(boost::move(item));
+        push_front_impl(std::move(item));
     }
 
     //! Insert a new default-constructed element at the beginning of the <code>circular_buffer</code>.
@@ -1580,7 +1546,89 @@ public:
     */
     void push_front() {
         value_type temp;
-        push_front(boost::move(temp));
+        push_front(std::move(temp));
+    }
+
+    //! Construct a new element in place at the end of the <code>circular_buffer</code>.
+    /*!
+        \post if <code>capacity() > 0</code> then <code>back()</code> is the element constructed from
+              <code>std::forward<Args>(args)...</code><br>
+              If the <code>circular_buffer</code> is full, the first element will be overwritten. If the capacity is
+              <code>0</code>, nothing will be inserted.
+        \param args The arguments forwarded to the constructor of the new element.
+        \throws Whatever <code>T::T(Args&&...)</code> throws.
+                If the <code>circular_buffer</code> is full, the element is constructed as a temporary and
+                move-assigned over the overwritten element, so whatever <code>T::operator = (T&&)</code> throws.
+        \par Exception Safety
+             Basic; no-throw if the operations in the <i>Throws</i> section do not throw anything.
+        \par Iterator Invalidation
+             Does not invalidate any iterators with the exception of iterators pointing to the overwritten element.
+        \par Complexity
+             Constant (in the size of the <code>circular_buffer</code>).
+        \sa <code>\link push_back() push_back(const_reference)\endlink</code>, <code>emplace_front()</code>,
+            <code>pop_back()</code>
+    */
+    template <class... Args>
+    void emplace_back(Args&&... args) {
+        if (full()) {
+            if (empty())
+                return;
+            replace(m_last, value_type(std::forward<Args>(args)...));
+            increment(m_last);
+            m_first = m_last;
+        } else {
+            boost::allocator_construct(alloc(), boost::to_address(m_last), std::forward<Args>(args)...);
+            increment(m_last);
+            ++m_size;
+        }
+    }
+
+    //! Construct a new element in place at the beginning of the <code>circular_buffer</code>.
+    /*!
+        \post if <code>capacity() > 0</code> then <code>front()</code> is the element constructed from
+              <code>std::forward<Args>(args)...</code><br>
+              If the <code>circular_buffer</code> is full, the last element will be overwritten. If the capacity is
+              <code>0</code>, nothing will be inserted.
+        \param args The arguments forwarded to the constructor of the new element.
+        \throws Whatever <code>T::T(Args&&...)</code> throws.
+                If the <code>circular_buffer</code> is full, the element is constructed as a temporary and
+                move-assigned over the overwritten element, so whatever <code>T::operator = (T&&)</code> throws.
+        \par Exception Safety
+             Basic; no-throw if the operations in the <i>Throws</i> section do not throw anything.
+        \par Iterator Invalidation
+             Does not invalidate any iterators with the exception of iterators pointing to the overwritten element.
+        \par Complexity
+             Constant (in the size of the <code>circular_buffer</code>).
+        \sa <code>\link push_front() push_front(const_reference)\endlink</code>, <code>emplace_back()</code>,
+            <code>pop_front()</code>
+    */
+    template <class... Args>
+    void emplace_front(Args&&... args) {
+        if (full()) {
+            if (empty())
+                return;
+            // Construct before moving m_first, so a throwing constructor leaves the buffer unchanged.
+            value_type tmp(std::forward<Args>(args)...);
+            decrement(m_first);
+            BOOST_TRY {
+                replace(m_first, std::move(tmp));
+            } BOOST_CATCH(...) {
+                increment(m_first);
+                BOOST_RETHROW
+            }
+            BOOST_CATCH_END
+            m_last = m_first;
+        } else {
+            decrement(m_first);
+            BOOST_TRY {
+                boost::allocator_construct(alloc(), boost::to_address(m_first), std::forward<Args>(args)...);
+            } BOOST_CATCH(...) {
+                increment(m_first);
+                BOOST_RETHROW
+            }
+            BOOST_CATCH_END
+            ++m_size;
+        }
     }
 
     //! Remove the last element from the <code>circular_buffer</code>.
@@ -1626,13 +1674,13 @@ public:
     }
 private:
     /*! INTERNAL ONLY */
-    template <class ValT>
-    iterator insert_impl(iterator pos, ValT item) {
+    template <class V>
+    iterator insert_impl(iterator pos, V&& item) {
         BOOST_CB_ASSERT(pos.is_valid(this)); // check for uninitialized or invalidated iterator
         iterator b = begin();
         if (full() && pos == b)
             return b;
-        return insert_item<ValT>(pos, static_cast<ValT>(item));
+        return insert_item(pos, std::forward<V>(item));
     }
 
 public:
@@ -1670,7 +1718,7 @@ public:
             <code>rinsert(iterator, InputIterator, InputIterator)</code>
     */
     iterator insert(iterator pos, param_value_type item) {
-        return insert_impl<param_value_type>(pos, item);
+        return insert_impl(pos, item);
     }
 
     //! Insert an element at the specified position.
@@ -1704,7 +1752,7 @@ public:
             <code>rinsert(iterator, InputIterator, InputIterator)</code>
     */
     iterator insert(iterator pos, rvalue_type item) {
-        return insert_impl<rvalue_type>(pos, boost::move(item));
+        return insert_impl(pos, std::move(item));
     }
 
     //! Insert a default-constructed element at the specified position.
@@ -1739,7 +1787,7 @@ public:
     */
     iterator insert(iterator pos) {
         value_type temp;
-        return insert(pos, boost::move(temp));
+        return insert(pos, std::move(temp));
     }
 
     //! Insert <code>n</code> copies of the <code>item</code> at the specified position.
@@ -1841,20 +1889,20 @@ public:
     template <class InputIterator>
     void insert(iterator pos, InputIterator first, InputIterator last) {
         BOOST_CB_ASSERT(pos.is_valid(this)); // check for uninitialized or invalidated iterator
-        insert(pos, first, last, is_integral<InputIterator>());
+        insert(pos, first, last, std::is_integral<InputIterator>());
     }
 
 private:
     /*! INTERNAL ONLY */
-    template <class ValT>
-    iterator rinsert_impl(iterator pos, ValT item) {
+    template <class V>
+    iterator rinsert_impl(iterator pos, V&& item) {
         BOOST_CB_ASSERT(pos.is_valid(this)); // check for uninitialized or invalidated iterator
-        if (full() && pos.m_it == 0)
+        if (full() && pos.m_it == nullptr)
             return end();
         if (pos == begin()) {
             BOOST_TRY {
                 decrement(m_first);
-                construct_or_replace(!full(), m_first, static_cast<ValT>(item));
+                construct_or_replace(!full(), m_first, std::forward<V>(item));
             } BOOST_CATCH(...) {
                 increment(m_first);
                 BOOST_RETHROW
@@ -1869,13 +1917,13 @@ private:
             bool construct = !full();
             BOOST_TRY {
                 while (src != pos.m_it) {
-                    construct_or_replace(construct, dest, boost::move_if_noexcept(*src));
+                    construct_or_replace(construct, dest, std::move_if_noexcept(*src));
                     increment(src);
                     increment(dest);
                     construct = false;
                 }
                 decrement(pos.m_it);
-                replace(pos.m_it, static_cast<ValT>(item));
+                replace(pos.m_it, std::forward<V>(item));
             } BOOST_CATCH(...) {
                 if (!construct && !full()) {
                     decrement(m_first);
@@ -1925,7 +1973,7 @@ public:
             <code>insert(iterator, InputIterator, InputIterator)</code>
     */
     iterator rinsert(iterator pos, param_value_type item) {
-        return rinsert_impl<param_value_type>(pos, item);
+        return rinsert_impl(pos, item);
     }
 
     //! Insert an element before the specified position.
@@ -1958,7 +2006,7 @@ public:
             <code>insert(iterator, InputIterator, InputIterator)</code>
     */
     iterator rinsert(iterator pos, rvalue_type item) {
-        return rinsert_impl<rvalue_type>(pos, boost::move(item));
+        return rinsert_impl(pos, std::move(item));
     }
 
     //! Insert an element before the specified position.
@@ -1992,7 +2040,7 @@ public:
     */
     iterator rinsert(iterator pos) {
         value_type temp;
-        return rinsert(pos, boost::move(temp));
+        return rinsert(pos, std::move(temp));
     }
 
     //! Insert <code>n</code> copies of the <code>item</code> before the specified position.
@@ -2085,7 +2133,7 @@ public:
     template <class InputIterator>
     void rinsert(iterator pos, InputIterator first, InputIterator last) {
         BOOST_CB_ASSERT(pos.is_valid(this)); // check for uninitialized or invalidated iterator
-        rinsert(pos, first, last, is_integral<InputIterator>());
+        rinsert(pos, first, last, std::is_integral<InputIterator>());
     }
 
 // Erase
@@ -2112,11 +2160,11 @@ public:
     */
     iterator erase(iterator pos) {
         BOOST_CB_ASSERT(pos.is_valid(this)); // check for uninitialized or invalidated iterator
-        BOOST_CB_ASSERT(pos.m_it != 0);      // check for iterator pointing to end()
+        BOOST_CB_ASSERT(pos.m_it != nullptr);      // check for iterator pointing to end()
         pointer next = pos.m_it;
         increment(next);
         for (pointer p = pos.m_it; next != m_last; p = next, increment(next))
-            replace(p, boost::move_if_noexcept(*next));
+            replace(p, std::move_if_noexcept(*next));
         decrement(m_last);
         destroy_item(m_last);
         --m_size;
@@ -2154,8 +2202,8 @@ public:
         if (first == last)
             return first;
         pointer p = first.m_it;
-        while (last.m_it != 0)
-            replace((first++).m_it, boost::move_if_noexcept(*last++));
+        while (last.m_it != nullptr)
+            replace((first++).m_it, std::move_if_noexcept(*last++));
         do {
             decrement(m_last);
             destroy_item(m_last);
@@ -2189,11 +2237,11 @@ public:
     */
     iterator rerase(iterator pos) {
         BOOST_CB_ASSERT(pos.is_valid(this)); // check for uninitialized or invalidated iterator
-        BOOST_CB_ASSERT(pos.m_it != 0);      // check for iterator pointing to end()
+        BOOST_CB_ASSERT(pos.m_it != nullptr);      // check for iterator pointing to end()
         pointer prev = pos.m_it;
         pointer p = prev;
         for (decrement(prev); p != m_first; p = prev, decrement(prev))
-            replace(p, boost::move_if_noexcept(*prev));
+            replace(p, std::move_if_noexcept(*prev));
         destroy_item(m_first);
         increment(m_first);
         --m_size;
@@ -2238,7 +2286,7 @@ public:
         while (first.m_it != m_first) {
             decrement(first.m_it);
             decrement(p);
-            replace(p, boost::move_if_noexcept(*first.m_it));
+            replace(p, std::move_if_noexcept(*first.m_it));
         }
         do {
             destroy_item(m_first);
@@ -2277,9 +2325,9 @@ public:
     void erase_begin(size_type n) {
         BOOST_CB_ASSERT(n <= size()); // check for n greater than size
 #if BOOST_CB_ENABLE_DEBUG
-        erase_begin(n, false_type());
+        erase_begin(n, std::false_type());
 #else
-        erase_begin(n, is_scalar<value_type>());
+        erase_begin(n, std::is_scalar<value_type>());
 #endif
     }
 
@@ -2309,9 +2357,9 @@ public:
     void erase_end(size_type n) {
         BOOST_CB_ASSERT(n <= size()); // check for n greater than size
 #if BOOST_CB_ENABLE_DEBUG
-        erase_end(n, false_type());
+        erase_end(n, std::false_type());
 #else
-        erase_end(n, is_scalar<value_type>());
+        erase_end(n, std::is_scalar<value_type>());
 #endif
     }
 
@@ -2330,7 +2378,7 @@ public:
             <code>rerase(iterator)</code>, <code>rerase(iterator, iterator)</code>,
             <code>erase_begin(size_type)</code>, <code>erase_end(size_type)</code>
     */
-    void clear() BOOST_NOEXCEPT {
+    void clear() noexcept {
         destroy_content();
         m_size = 0;
     }
@@ -2372,7 +2420,7 @@ private:
     }
 
     /*! INTERNAL ONLY */
-    pointer map_pointer(pointer p) const { return p == 0 ? m_last : p; }
+    pointer map_pointer(pointer p) const { return p == nullptr ? m_last : p; }
 
     /*! INTERNAL ONLY */
     const Alloc& alloc() const {
@@ -2389,22 +2437,22 @@ private:
         if (n > max_size())
             throw_exception(std::length_error("circular_buffer"));
 #if BOOST_CB_ENABLE_DEBUG
-        pointer p = (n == 0) ? 0 : alloc().allocate(n);
+        pointer p = (n == 0) ? nullptr : alloc().allocate(n);
         cb_details::do_fill_uninitialized_memory(p, sizeof(value_type) * n);
         return p;
 #else
-        return (n == 0) ? 0 : alloc().allocate(n);
+        return (n == 0) ? nullptr : alloc().allocate(n);
 #endif
     }
 
     /*! INTERNAL ONLY */
     void deallocate(pointer p, size_type n) {
-        if (p != 0)
+        if (p != nullptr)
             alloc().deallocate(p, n);
     }
 
     /*! INTERNAL ONLY */
-    bool is_uninitialized(const_pointer p) const BOOST_NOEXCEPT {
+    bool is_uninitialized(const_pointer p) const noexcept {
         return (m_first < m_last)
             ? (p >= m_last || p < m_first)
             : (p >= m_last && p < m_first);
@@ -2420,7 +2468,7 @@ private:
 
     /*! INTERNAL ONLY */
     void replace(pointer pos, rvalue_type item) {
-        *pos = boost::move(item);
+        *pos = std::move(item);
 #if BOOST_CB_ENABLE_DEBUG
         invalidate_iterators(iterator(this, pos));
 #endif
@@ -2437,9 +2485,9 @@ private:
     /*! INTERNAL ONLY */
     void construct_or_replace(bool construct, pointer pos, rvalue_type item) {
         if (construct)
-            boost::allocator_construct(alloc(), boost::to_address(pos), boost::move(item));
+            boost::allocator_construct(alloc(), boost::to_address(pos), std::move(item));
         else
-            replace(pos, boost::move(item));
+            replace(pos, std::move(item));
     }
 
     /*! INTERNAL ONLY */
@@ -2460,32 +2508,32 @@ private:
     /*! INTERNAL ONLY */
     void destroy_content() {
 #if BOOST_CB_ENABLE_DEBUG
-        destroy_content(false_type());
+        destroy_content(std::false_type());
 #else
-        destroy_content(is_scalar<value_type>());
+        destroy_content(std::is_scalar<value_type>());
 #endif
     }
 
     /*! INTERNAL ONLY */
-    void destroy_content(const true_type&) {
+    void destroy_content(const std::true_type&) {
         m_first = add(m_first, size());
     }
 
     /*! INTERNAL ONLY */
-    void destroy_content(const false_type&) {
+    void destroy_content(const std::false_type&) {
         for (size_type ii = 0; ii < size(); ++ii, increment(m_first))
             destroy_item(m_first);
     }
 
     /*! INTERNAL ONLY */
-    void destroy() BOOST_NOEXCEPT {
+    void destroy() noexcept {
         destroy_content();
         deallocate(m_buff, capacity());
 #if BOOST_CB_ENABLE_DEBUG
-        m_buff = 0;
-        m_first = 0;
-        m_last = 0;
-        m_end = 0;
+        m_buff = nullptr;
+        m_first = nullptr;
+        m_last = nullptr;
+        m_end = nullptr;
 #endif
     }
 
@@ -2509,7 +2557,7 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void initialize(IntegralType n, IntegralType item, const true_type&) {
+    void initialize(IntegralType n, IntegralType item, const std::true_type&) {
         m_size = static_cast<size_type>(n);
         initialize_buffer(size(), item);
         m_first = m_last = m_buff;
@@ -2517,23 +2565,17 @@ private:
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void initialize(Iterator first, Iterator last, const false_type&) {
+    void initialize(Iterator first, Iterator last, const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        initialize(first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
-        initialize(first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+        initialize(first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
     template <class InputIterator>
     void initialize(InputIterator first, InputIterator last, const std::input_iterator_tag&) {
-        BOOST_CB_ASSERT_TEMPLATED_ITERATOR_CONSTRUCTORS // check if the STL provides templated iterator constructors
-                                                        // for containers
         std::deque<value_type, allocator_type> tmp(first, last, alloc());
         size_type distance = tmp.size();
-        initialize(distance, boost::make_move_iterator(tmp.begin()), boost::make_move_iterator(tmp.end()), distance);
+        initialize(distance, std::make_move_iterator(tmp.begin()), std::make_move_iterator(tmp.end()), distance);
     }
 
     /*! INTERNAL ONLY */
@@ -2546,7 +2588,7 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void initialize(capacity_type buffer_capacity, IntegralType n, IntegralType item, const true_type&) {
+    void initialize(capacity_type buffer_capacity, IntegralType n, IntegralType item, const std::true_type&) {
         BOOST_CB_ASSERT(buffer_capacity >= static_cast<size_type>(n)); // check for capacity lower than n
         m_size = static_cast<size_type>(n);
         initialize_buffer(buffer_capacity, item);
@@ -2556,13 +2598,9 @@ private:
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void initialize(capacity_type buffer_capacity, Iterator first, Iterator last, const false_type&) {
+    void initialize(capacity_type buffer_capacity, Iterator first, Iterator last, const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        initialize(buffer_capacity, first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
-        initialize(buffer_capacity, first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+        initialize(buffer_capacity, first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
@@ -2633,42 +2671,37 @@ private:
     }
 
     /*! INTERNAL ONLY */
-    void swap_allocator(circular_buffer<T, Alloc>&, const true_type&) {
+    void swap_allocator(circular_buffer<T, Alloc>&, const std::true_type&) {
         // Swap is not needed because allocators have no state.
     }
 
     /*! INTERNAL ONLY */
-    void swap_allocator(circular_buffer<T, Alloc>& cb, const false_type&) {
-        adl_move_swap(alloc(), cb.alloc());
+    void swap_allocator(circular_buffer<T, Alloc>& cb, const std::false_type&) {
+        using std::swap;
+        swap(alloc(), cb.alloc());
     }
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void assign(IntegralType n, IntegralType item, const true_type&) {
+    void assign(IntegralType n, IntegralType item, const std::true_type&) {
         assign(static_cast<size_type>(n), static_cast<value_type>(item));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void assign(Iterator first, Iterator last, const false_type&) {
+    void assign(Iterator first, Iterator last, const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        assign(first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
-        assign(first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+        assign(first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
     template <class InputIterator>
     void assign(InputIterator first, InputIterator last, const std::input_iterator_tag&) {
-        BOOST_CB_ASSERT_TEMPLATED_ITERATOR_CONSTRUCTORS // check if the STL provides templated iterator constructors
-                                                        // for containers
         std::deque<value_type, allocator_type> tmp(first, last, alloc());
         size_type distance = tmp.size();
         assign_n(distance, distance,
             cb_details::make_assign_range
-                (boost::make_move_iterator(tmp.begin()), boost::make_move_iterator(tmp.end()), alloc()));
+                (std::make_move_iterator(tmp.begin()), std::make_move_iterator(tmp.end()), alloc()));
     }
 
     /*! INTERNAL ONLY */
@@ -2681,19 +2714,15 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void assign(capacity_type new_capacity, IntegralType n, IntegralType item, const true_type&) {
+    void assign(capacity_type new_capacity, IntegralType n, IntegralType item, const std::true_type&) {
         assign(new_capacity, static_cast<size_type>(n), static_cast<value_type>(item));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void assign(capacity_type new_capacity, Iterator first, Iterator last, const false_type&) {
+    void assign(capacity_type new_capacity, Iterator first, Iterator last, const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        assign(new_capacity, first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
-        assign(new_capacity, first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+        assign(new_capacity, first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
@@ -2753,11 +2782,11 @@ private:
     }
 
     /*! INTERNAL ONLY */
-    template <class ValT>
-    iterator insert_item(const iterator& pos, ValT item) {
+    template <class V>
+    iterator insert_item(const iterator& pos, V&& item) {
         pointer p = pos.m_it;
-        if (p == 0) {
-            construct_or_replace(!full(), m_last, static_cast<ValT>(item));
+        if (p == nullptr) {
+            construct_or_replace(!full(), m_last, std::forward<V>(item));
             p = m_last;
         } else {
             pointer src = m_last;
@@ -2766,11 +2795,11 @@ private:
             BOOST_TRY {
                 while (src != p) {
                     decrement(src);
-                    construct_or_replace(construct, dest, boost::move_if_noexcept(*src));
+                    construct_or_replace(construct, dest, std::move_if_noexcept(*src));
                     decrement(dest);
                     construct = false;
                 }
-                replace(p, static_cast<ValT>(item));
+                replace(p, std::forward<V>(item));
             } BOOST_CATCH(...) {
                 if (!construct && !full()) {
                     increment(m_last);
@@ -2790,19 +2819,15 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void insert(const iterator& pos, IntegralType n, IntegralType item, const true_type&) {
+    void insert(const iterator& pos, IntegralType n, IntegralType item, const std::true_type&) {
         insert(pos, static_cast<size_type>(n), static_cast<value_type>(item));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void insert(const iterator& pos, Iterator first, Iterator last, const false_type&) {
+    void insert(const iterator& pos, Iterator first, Iterator last, const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        insert(pos, first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
-        insert(pos, first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+        insert(pos, first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
@@ -2837,7 +2862,7 @@ private:
         size_type construct = reserve();
         if (construct > n)
             construct = n;
-        if (pos.m_it == 0) {
+        if (pos.m_it == nullptr) {
             size_type ii = 0;
             pointer p = m_last;
             BOOST_TRY {
@@ -2881,28 +2906,24 @@ private:
 
     /*! INTERNAL ONLY */
     template <class IntegralType>
-    void rinsert(const iterator& pos, IntegralType n, IntegralType item, const true_type&) {
+    void rinsert(const iterator& pos, IntegralType n, IntegralType item, const std::true_type&) {
         rinsert(pos, static_cast<size_type>(n), static_cast<value_type>(item));
     }
 
     /*! INTERNAL ONLY */
     template <class Iterator>
-    void rinsert(const iterator& pos, Iterator first, Iterator last, const false_type&) {
+    void rinsert(const iterator& pos, Iterator first, Iterator last, const std::false_type&) {
         BOOST_CB_IS_CONVERTIBLE(Iterator, value_type); // check for invalid iterator type
-#if BOOST_WORKAROUND(BOOST_BORLANDC, BOOST_TESTED_AT(0x581))
-        rinsert(pos, first, last, std::iterator_traits<Iterator>::iterator_category());
-#else
-        rinsert(pos, first, last, BOOST_DEDUCED_TYPENAME std::iterator_traits<Iterator>::iterator_category());
-#endif
+        rinsert(pos, first, last, typename std::iterator_traits<Iterator>::iterator_category());
     }
 
     /*! INTERNAL ONLY */
     template <class InputIterator>
     void rinsert(iterator pos, InputIterator first, InputIterator last, const std::input_iterator_tag&) {
-        if (!full() || pos.m_it != 0) {
+        if (!full() || pos.m_it != nullptr) {
             for (;first != last; ++pos) {
                 pos = rinsert(pos, *first++);
-                if (pos.m_it == 0)
+                if (pos.m_it == nullptr)
                     break;
             }
         }
@@ -2969,25 +2990,25 @@ private:
     }
 
     /*! INTERNAL ONLY */
-    void erase_begin(size_type n, const true_type&) {
+    void erase_begin(size_type n, const std::true_type&) {
         m_first = add(m_first, n);
         m_size -= n;
     }
 
     /*! INTERNAL ONLY */
-    void erase_begin(size_type n, const false_type&) {
+    void erase_begin(size_type n, const std::false_type&) {
         iterator b = begin();
         rerase(b, b + n);
     }
 
     /*! INTERNAL ONLY */
-    void erase_end(size_type n, const true_type&) {
+    void erase_end(size_type n, const std::true_type&) {
         m_last = sub(m_last, n);
         m_size -= n;
     }
 
     /*! INTERNAL ONLY */
-    void erase_end(size_type n, const false_type&) {
+    void erase_end(size_type n, const std::false_type&) {
         iterator e = end();
         erase(e - n, e);
     }
@@ -3034,7 +3055,6 @@ inline bool operator < (const circular_buffer<T, Alloc>& lhs, const circular_buf
     return std::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
-#if !defined(BOOST_NO_FUNCTION_TEMPLATE_ORDERING) || defined(BOOST_MSVC)
 
 //! Compare two <code>circular_buffer</code>s element-by-element to determine if they are non-equal.
 /*!
@@ -3123,11 +3143,10 @@ inline bool operator >= (const circular_buffer<T, Alloc>& lhs, const circular_bu
     \sa <code>\link circular_buffer::swap(circular_buffer<T, Alloc>&) swap(circular_buffer<T, Alloc>&)\endlink</code>
 */
 template <class T, class Alloc>
-inline void swap(circular_buffer<T, Alloc>& lhs, circular_buffer<T, Alloc>& rhs) BOOST_NOEXCEPT {
+inline void swap(circular_buffer<T, Alloc>& lhs, circular_buffer<T, Alloc>& rhs) noexcept {
     lhs.swap(rhs);
 }
 
-#endif // #if !defined(BOOST_NO_FUNCTION_TEMPLATE_ORDERING) || defined(BOOST_MSVC)
 
 } // namespace boost
 
