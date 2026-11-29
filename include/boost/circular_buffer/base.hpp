@@ -15,7 +15,7 @@
 #define BOOST_CIRCULAR_BUFFER_BASE_HPP
 
 #if defined(_MSC_VER)
-    #pragma once
+#pragma once
 #endif
 
 #include <boost/config.hpp>
@@ -39,7 +39,7 @@
 #include <stdexcept>
 
 #if BOOST_WORKAROUND(__MWERKS__, BOOST_TESTED_AT(0x3205))
-    #include <stddef.h>
+#include <stddef.h>
 #endif
 
 namespace boost {
@@ -69,15 +69,13 @@ namespace boost {
     http://www.boost.org/libs/circular_buffer/doc/circular_buffer.html
 */
 template <class T, class Alloc>
-class circular_buffer
-:
+class circular_buffer :
 /*! \cond */
 #if BOOST_CB_ENABLE_DEBUG
-public cb_details::debug_iterator_registry,
+    public cb_details::debug_iterator_registry,
 #endif
 /*! \endcond */
-private empty_value<Alloc>
-{
+    private empty_value<Alloc> {
     typedef empty_value<Alloc> base;
 
   // Requirements
@@ -94,7 +92,7 @@ private empty_value<Alloc>
 
 public:
 // Basic types
-    
+
     //! The type of this <code>circular_buffer</code>.
     typedef circular_buffer<T, Alloc> this_type;
 
@@ -219,7 +217,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>get_allocator()</code> for obtaining an allocator %reference.
     */
-    allocator_type get_allocator() const BOOST_NOEXCEPT { return alloc(); }
+    allocator_type get_allocator() const BOOST_NOEXCEPT {
+        return alloc();
+    }
 
     //! Get the allocator reference.
     /*!
@@ -235,7 +235,9 @@ public:
               although use of stateful allocators in STL is discouraged.
         \sa <code>get_allocator() const</code>
     */
-    allocator_type& get_allocator() BOOST_NOEXCEPT { return alloc(); }
+    allocator_type& get_allocator() BOOST_NOEXCEPT {
+        return alloc();
+    }
 
 // Element access
 
@@ -253,7 +255,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>end()</code>, <code>rbegin()</code>, <code>rend()</code>
     */
-    iterator begin() BOOST_NOEXCEPT { return iterator(this, empty() ? 0 : m_first); }
+    iterator begin() BOOST_NOEXCEPT {
+        return iterator(this, empty() ? 0 : m_first);
+    }
 
     //! Get the iterator pointing to the end of the <code>circular_buffer</code>.
     /*!
@@ -269,7 +273,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>begin()</code>, <code>rbegin()</code>, <code>rend()</code>
     */
-    iterator end() BOOST_NOEXCEPT { return iterator(this, 0); }
+    iterator end() BOOST_NOEXCEPT {
+        return iterator(this, 0);
+    }
 
     //! Get the const iterator pointing to the beginning of the <code>circular_buffer</code>.
     /*!
@@ -285,9 +291,13 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>end() const</code>, <code>rbegin() const</code>, <code>rend() const</code>
     */
-    const_iterator begin() const BOOST_NOEXCEPT { return const_iterator(this, empty() ? 0 : m_first); }
+    const_iterator begin() const BOOST_NOEXCEPT {
+        return const_iterator(this, empty() ? 0 : m_first);
+    }
 
-    const_iterator cbegin() const BOOST_NOEXCEPT { return begin(); }
+    const_iterator cbegin() const BOOST_NOEXCEPT {
+        return begin();
+    }
     //! Get the const iterator pointing to the end of the <code>circular_buffer</code>.
     /*!
         \return A const random access iterator pointing to the element "one behind" the last element of the <code>
@@ -302,9 +312,13 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>begin() const</code>, <code>rbegin() const</code>, <code>rend() const</code>
     */
-    const_iterator end() const BOOST_NOEXCEPT { return const_iterator(this, 0); }
+    const_iterator end() const BOOST_NOEXCEPT {
+        return const_iterator(this, 0);
+    }
 
-    const_iterator cend() const BOOST_NOEXCEPT { return end(); }
+    const_iterator cend() const BOOST_NOEXCEPT {
+        return end();
+    }
     //! Get the iterator pointing to the beginning of the "reversed" <code>circular_buffer</code>.
     /*!
         \return A reverse random access iterator pointing to the last element of the <code>circular_buffer</code>.
@@ -319,7 +333,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rend()</code>, <code>begin()</code>, <code>end()</code>
     */
-    reverse_iterator rbegin() BOOST_NOEXCEPT { return reverse_iterator(end()); }
+    reverse_iterator rbegin() BOOST_NOEXCEPT {
+        return reverse_iterator(end());
+    }
 
     //! Get the iterator pointing to the end of the "reversed" <code>circular_buffer</code>.
     /*!
@@ -335,7 +351,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rbegin()</code>, <code>begin()</code>, <code>end()</code>
     */
-    reverse_iterator rend() BOOST_NOEXCEPT { return reverse_iterator(begin()); }
+    reverse_iterator rend() BOOST_NOEXCEPT {
+        return reverse_iterator(begin());
+    }
 
     //! Get the const iterator pointing to the beginning of the "reversed" <code>circular_buffer</code>.
     /*!
@@ -351,7 +369,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rend() const</code>, <code>begin() const</code>, <code>end() const</code>
     */
-    const_reverse_iterator rbegin() const BOOST_NOEXCEPT { return const_reverse_iterator(end()); }
+    const_reverse_iterator rbegin() const BOOST_NOEXCEPT {
+        return const_reverse_iterator(end());
+    }
 
     //! Get the const iterator pointing to the end of the "reversed" <code>circular_buffer</code>.
     /*!
@@ -367,7 +387,9 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>rbegin() const</code>, <code>begin() const</code>, <code>end() const</code>
     */
-    const_reverse_iterator rend() const BOOST_NOEXCEPT { return const_reverse_iterator(begin()); }
+    const_reverse_iterator rend() const BOOST_NOEXCEPT {
+        return const_reverse_iterator(begin());
+    }
 
     //! Get the element at the <code>index</code> position.
     /*!
@@ -383,7 +405,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>at()</code>
     */
-    reference operator [] (size_type index) {
+    reference operator[](size_type index) {
         BOOST_CB_ASSERT(index < size()); // check for invalid index
         return *add(m_first, index);
     }
@@ -402,7 +424,7 @@ public:
              Constant (in the size of the <code>circular_buffer</code>).
         \sa <code>\link at(size_type)const at() const \endlink</code>
     */
-    const_reference operator [] (size_type index) const {
+    const_reference operator[](size_type index) const {
         BOOST_CB_ASSERT(index < size()); // check for invalid index
         return *add(m_first, index);
     }
@@ -671,13 +693,14 @@ public:
                         boost::allocator_construct(alloc(), boost::to_address(dest), boost::move_if_noexcept(*src));
                         ++constructed;
                     } else {
-                        value_type tmp = boost::move_if_noexcept(*src); 
+                        value_type tmp = boost::move_if_noexcept(*src);
                         replace(src, boost::move_if_noexcept(*dest));
                         replace(dest, boost::move(tmp));
                     }
                 }
             }
-        } BOOST_CATCH(...) {
+        }
+        BOOST_CATCH(...) {
             m_last += constructed;
             m_size += constructed;
             BOOST_RETHROW

@@ -1,6 +1,5 @@
 # clang-format 21 config approximating Boost.CircularBuffer's existing style.
-# Intended for formatting changed lines only (git clang-format), not for
-# reformatting the whole repository.
+
 BasedOnStyle: LLVM
 Standard: c++03                    # keep "> >" in nested templates (C++03 support)
 IndentWidth: 4
@@ -14,7 +13,7 @@ PointerAlignment: Left             # T* p
 SpaceAfterTemplateKeyword: true    # template <class T>
 SpacesInAngles: Leave
 BreakTemplateDeclarations: Leave
-AllowShortFunctionsOnASingleLine: Inline
+AllowShortFunctionsOnASingleLine: false
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Never
