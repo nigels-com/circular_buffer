@@ -87,7 +87,7 @@ void erase_end_test() {
     BOOST_TEST(cb1.size() == 3);
     BOOST_TEST(cb1[0] == 2);
     BOOST_TEST(cb1[1] == 3);
-    BOOST_TEST(cb1[2] ==4);
+    BOOST_TEST(cb1[2] == 4);
 
     cb1.erase_end(3);
     BOOST_TEST(cb1.empty());
@@ -173,8 +173,7 @@ void clear_test() {
 }
 
 // test main
-int main()
-{
+int main() {
     erase_begin_test();
     erase_end_test();
     clear_test();

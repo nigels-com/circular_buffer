@@ -153,92 +153,171 @@ void size_test() {
     generic_test(cb2);
 }
 
-template<class T>
+template <class T>
 class my_allocator {
 public:
-   typedef T                                    value_type;
+    typedef T value_type;
 
 
-   typedef std::size_t size_type;
-   typedef std::ptrdiff_t difference_type;
+    typedef std::size_t size_type;
+    typedef std::ptrdiff_t difference_type;
 
 private:
-   template<class U>
-   struct const_pointer_;
+    template <class U>
+    struct const_pointer_;
 
-   template<class U>
-   struct pointer_ {
-       pointer_() : hidden_ptr_(0) {}
-       pointer_(void* p) : hidden_ptr_(static_cast<U*>(p)) {}
-       difference_type operator-(const const_pointer_<U>& rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
-       difference_type operator-(pointer_ rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
-       pointer_ operator-(size_type rhs) const { return hidden_ptr_ - rhs; }
-       bool operator == (pointer_ rhs) const { return hidden_ptr_ == rhs.hidden_ptr_; }
-       bool operator != (pointer_ rhs) const { return hidden_ptr_ != rhs.hidden_ptr_; }
-       bool operator < (pointer_ rhs) const { return hidden_ptr_ < rhs.hidden_ptr_; }
-       bool operator >= (pointer_ rhs) const { return hidden_ptr_ >= rhs.hidden_ptr_; }
-       pointer_& operator++() { ++hidden_ptr_; return *this; }
-       pointer_& operator--() { --hidden_ptr_; return *this; }
-       pointer_& operator+=(size_type s) { hidden_ptr_ += s; return *this; }
-       pointer_ operator+(size_type s) const { return hidden_ptr_ + s; }
-       pointer_ operator++(int) { pointer_ p = *this; ++hidden_ptr_; return p; }
-       pointer_ operator--(int) { pointer_ p = *this; --hidden_ptr_; return p; }
-       U& operator*() const { return *hidden_ptr_; }
-       U* operator->() const { return hidden_ptr_; }
+    template <class U>
+    struct pointer_ {
+        pointer_() : hidden_ptr_(0) {
+        }
+        pointer_(void* p) : hidden_ptr_(static_cast<U*>(p)) {
+        }
+        difference_type operator-(const const_pointer_<U>& rhs) const {
+            return hidden_ptr_ - rhs.hidden_ptr_;
+        }
+        difference_type operator-(pointer_ rhs) const {
+            return hidden_ptr_ - rhs.hidden_ptr_;
+        }
+        pointer_ operator-(size_type rhs) const {
+            return hidden_ptr_ - rhs;
+        }
+        bool operator==(pointer_ rhs) const {
+            return hidden_ptr_ == rhs.hidden_ptr_;
+        }
+        bool operator!=(pointer_ rhs) const {
+            return hidden_ptr_ != rhs.hidden_ptr_;
+        }
+        bool operator<(pointer_ rhs) const {
+            return hidden_ptr_ < rhs.hidden_ptr_;
+        }
+        bool operator>=(pointer_ rhs) const {
+            return hidden_ptr_ >= rhs.hidden_ptr_;
+        }
+        pointer_& operator++() {
+            ++hidden_ptr_;
+            return *this;
+        }
+        pointer_& operator--() {
+            --hidden_ptr_;
+            return *this;
+        }
+        pointer_& operator+=(size_type s) {
+            hidden_ptr_ += s;
+            return *this;
+        }
+        pointer_ operator+(size_type s) const {
+            return hidden_ptr_ + s;
+        }
+        pointer_ operator++(int) {
+            pointer_ p = *this;
+            ++hidden_ptr_;
+            return p;
+        }
+        pointer_ operator--(int) {
+            pointer_ p = *this;
+            --hidden_ptr_;
+            return p;
+        }
+        U& operator*() const {
+            return *hidden_ptr_;
+        }
+        U* operator->() const {
+            return hidden_ptr_;
+        }
 
-       U* hidden_ptr_;
-   };
+        U* hidden_ptr_;
+    };
 
-   template<class U>
-   struct const_pointer_ {
-       const_pointer_() : hidden_ptr_(0) {}
-       const_pointer_(pointer_<U> p) : hidden_ptr_(p.hidden_ptr_) {}
-       const_pointer_(const void* p) : hidden_ptr_(static_cast<const U*>(p)) {}
-       difference_type operator-(pointer_<U> rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
-       difference_type operator-(const_pointer_ rhs) const { return hidden_ptr_ - rhs.hidden_ptr_; }
-       const_pointer_ operator-(size_type rhs) const { return hidden_ptr_ - rhs; }
-       bool operator == (const_pointer_ rhs) const { return hidden_ptr_ == rhs.hidden_ptr_; }
-       bool operator != (const_pointer_ rhs) const { return hidden_ptr_ != rhs.hidden_ptr_; }
-       bool operator < (const_pointer_ rhs) const { return hidden_ptr_ < rhs.hidden_ptr_; }
-       bool operator >= (const_pointer_ rhs) const { return hidden_ptr_ >= rhs.hidden_ptr_; }
-       const_pointer_& operator++() { ++hidden_ptr_; return *this; }
-       const_pointer_& operator--() { --hidden_ptr_; return *this; }
-       const_pointer_& operator+=(size_type s) { hidden_ptr_ += s; return hidden_ptr_; }
-       const_pointer_ operator+(size_type s) const { return hidden_ptr_ + s; }
-       const_pointer_ operator++(int) { const_pointer_ p = *this; ++hidden_ptr_; return p; }
-       const_pointer_ operator--(int) { const_pointer_ p = *this; --hidden_ptr_; return p; }
-       const U& operator*() const { return *hidden_ptr_; }
+    template <class U>
+    struct const_pointer_ {
+        const_pointer_() : hidden_ptr_(0) {
+        }
+        const_pointer_(pointer_<U> p) : hidden_ptr_(p.hidden_ptr_) {
+        }
+        const_pointer_(const void* p) : hidden_ptr_(static_cast<const U*>(p)) {
+        }
+        difference_type operator-(pointer_<U> rhs) const {
+            return hidden_ptr_ - rhs.hidden_ptr_;
+        }
+        difference_type operator-(const_pointer_ rhs) const {
+            return hidden_ptr_ - rhs.hidden_ptr_;
+        }
+        const_pointer_ operator-(size_type rhs) const {
+            return hidden_ptr_ - rhs;
+        }
+        bool operator==(const_pointer_ rhs) const {
+            return hidden_ptr_ == rhs.hidden_ptr_;
+        }
+        bool operator!=(const_pointer_ rhs) const {
+            return hidden_ptr_ != rhs.hidden_ptr_;
+        }
+        bool operator<(const_pointer_ rhs) const {
+            return hidden_ptr_ < rhs.hidden_ptr_;
+        }
+        bool operator>=(const_pointer_ rhs) const {
+            return hidden_ptr_ >= rhs.hidden_ptr_;
+        }
+        const_pointer_& operator++() {
+            ++hidden_ptr_;
+            return *this;
+        }
+        const_pointer_& operator--() {
+            --hidden_ptr_;
+            return *this;
+        }
+        const_pointer_& operator+=(size_type s) {
+            hidden_ptr_ += s;
+            return hidden_ptr_;
+        }
+        const_pointer_ operator+(size_type s) const {
+            return hidden_ptr_ + s;
+        }
+        const_pointer_ operator++(int) {
+            const_pointer_ p = *this;
+            ++hidden_ptr_;
+            return p;
+        }
+        const_pointer_ operator--(int) {
+            const_pointer_ p = *this;
+            --hidden_ptr_;
+            return p;
+        }
+        const U& operator*() const {
+            return *hidden_ptr_;
+        }
 
-       const U* hidden_ptr_;
-   };
+        const U* hidden_ptr_;
+    };
 
 public:
-   typedef pointer_<T> pointer;
-   typedef const_pointer_<T> const_pointer;
+    typedef pointer_<T> pointer;
+    typedef const_pointer_<T> const_pointer;
 
-   template<class T2>
-   struct rebind
-   {
-      typedef my_allocator<T2>     other;
-   };
+    template <class T2>
+    struct rebind {
+        typedef my_allocator<T2> other;
+    };
 
-   pointer allocate(size_type count) {
-      return pointer(::operator new(count * sizeof(value_type)));
-   }
+    pointer allocate(size_type count) {
+        return pointer(::operator new(count * sizeof(value_type)));
+    }
 
-   void deallocate(const pointer& ptr, size_type)
-   {  ::operator delete(ptr.hidden_ptr_);  }
+    void deallocate(const pointer& ptr, size_type) {
+        ::operator delete(ptr.hidden_ptr_);
+    }
 
-   template<class P>
-   void construct(value_type* ptr, BOOST_FWD_REF(P) p)
-   {  ::new((void*)ptr) value_type(::boost::forward<P>(p));  }
+    template <class P>
+    void construct(value_type* ptr, BOOST_FWD_REF(P) p) {
+        ::new ((void*)ptr) value_type(::boost::forward<P>(p));
+    }
 
-   void destroy(value_type* ptr)
-   {  ptr->~value_type();  }
+    void destroy(value_type* ptr) {
+        ptr->~value_type();
+    }
 
-   size_type max_size() const {
-      return ~static_cast<size_type>(0) / sizeof(size_type);
-   }
+    size_type max_size() const {
+        return ~static_cast<size_type>(0) / sizeof(size_type);
+    }
 };
 
 void allocator_test() {
@@ -252,13 +331,13 @@ void allocator_test() {
 
     generic_test(cb1);
 
-    
+
     CB_CONTAINER<MyInteger, my_allocator<MyInteger> > cb_a(10, 0);
     generic_test(cb_a);
 }
 
 #if !defined(BOOST_NO_CXX11_ALLOCATOR)
-template<class T>
+template <class T>
 class cxx11_allocator {
 public:
     typedef T value_type;
@@ -266,16 +345,16 @@ public:
     cxx11_allocator() {
     }
 
-    template<class U>
-    cxx11_allocator(const cxx11_allocator<U> &) {
+    template <class U>
+    cxx11_allocator(const cxx11_allocator<U>&) {
     }
 
     T* allocate(std::size_t n) {
         return static_cast<T*>(::operator new(n * sizeof(T)));
     }
 
-    void deallocate(T * p, std::size_t n) {
-        ::operator delete( p );
+    void deallocate(T* p, std::size_t n) {
+        ::operator delete(p);
     }
 };
 
@@ -378,8 +457,7 @@ void at_test() {
 
     try {
         BOOST_TEST(cb.at(0) == 1);
-    }
-    catch (out_of_range&) {
+    } catch (out_of_range&) {
         BOOST_ERROR("An unexpected exception has been thrown!");
     }
 
@@ -468,15 +546,8 @@ void linearize_test() {
     BOOST_TEST(*cb1.linearize() == 4);
     BOOST_TEST(cb1.is_linearized());
     BOOST_TEST(cb1.linearize() == cb1.array_one().first);
-    BOOST_TEST(&cb1[0] < &cb1[1]
-        && &cb1[1] < &cb1[2]
-        && &cb1[2] < &cb1[3]
-        && &cb1[3] < &cb1[4]
-        && &cb1[4] < &cb1[5]
-        && &cb1[5] < &cb1[6]
-        && &cb1[6] < &cb1[7]
-        && &cb1[7] < &cb1[8]
-        && &cb1[8] < &cb1[9]);
+    BOOST_TEST(&cb1[0] < &cb1[1] && &cb1[1] < &cb1[2] && &cb1[2] < &cb1[3] && &cb1[3] < &cb1[4] && &cb1[4] < &cb1[5] &&
+               &cb1[5] < &cb1[6] && &cb1[6] < &cb1[7] && &cb1[7] < &cb1[8] && &cb1[8] < &cb1[9]);
     BOOST_TEST(*(cb1.linearize() + 1) == 5);
     BOOST_TEST(*(cb1.linearize() + 2) == 6);
     BOOST_TEST(*(cb1.linearize() + 3) == 7);
@@ -489,15 +560,8 @@ void linearize_test() {
     BOOST_TEST(!cb2.is_linearized());
     BOOST_TEST(*cb2.linearize() == 8);
     BOOST_TEST(cb2.is_linearized());
-    BOOST_TEST(&cb2[0] < &cb2[1]
-        && &cb2[1] < &cb2[2]
-        && &cb2[2] < &cb2[3]
-        && &cb2[3] < &cb2[4]
-        && &cb2[4] < &cb2[5]
-        && &cb2[5] < &cb2[6]
-        && &cb2[6] < &cb2[7]
-        && &cb2[7] < &cb2[8]
-        && &cb2[8] < &cb2[9]);
+    BOOST_TEST(&cb2[0] < &cb2[1] && &cb2[1] < &cb2[2] && &cb2[2] < &cb2[3] && &cb2[3] < &cb2[4] && &cb2[4] < &cb2[5] &&
+               &cb2[5] < &cb2[6] && &cb2[6] < &cb2[7] && &cb2[7] < &cb2[8] && &cb2[8] < &cb2[9]);
     BOOST_TEST(*(cb2.linearize() + 1) == 9);
     BOOST_TEST(*(cb2.linearize() + 2) == 10);
     BOOST_TEST(*(cb2.linearize() + 3) == 11);
@@ -510,13 +574,8 @@ void linearize_test() {
     BOOST_TEST(cb2.is_linearized());
     BOOST_TEST(*cb3.linearize() == 6);
     BOOST_TEST(cb3.is_linearized());
-    BOOST_TEST(&cb3[0] < &cb3[1]
-        && &cb3[1] < &cb3[2]
-        && &cb3[2] < &cb3[3]
-        && &cb3[3] < &cb3[4]
-        && &cb3[4] < &cb3[5]
-        && &cb3[5] < &cb3[6]
-        && &cb3[6] < &cb3[7]);
+    BOOST_TEST(&cb3[0] < &cb3[1] && &cb3[1] < &cb3[2] && &cb3[2] < &cb3[3] && &cb3[3] < &cb3[4] && &cb3[4] < &cb3[5] &&
+               &cb3[5] < &cb3[6] && &cb3[6] < &cb3[7]);
     BOOST_TEST(*(cb3.linearize() + 1) == 7);
     BOOST_TEST(*(cb3.linearize() + 2) == 8);
     BOOST_TEST(*(cb3.linearize() + 3) == 9);
@@ -528,11 +587,7 @@ void linearize_test() {
     BOOST_TEST(cb4.is_linearized());
     BOOST_TEST(*cb5.linearize() == 10);
     BOOST_TEST(cb5.is_linearized());
-    BOOST_TEST(&cb5[0] < &cb5[1]
-        && &cb5[1] < &cb5[2]
-        && &cb5[2] < &cb5[3]
-        && &cb5[3] < &cb5[4]
-        && &cb5[4] < &cb5[5]);
+    BOOST_TEST(&cb5[0] < &cb5[1] && &cb5[1] < &cb5[2] && &cb5[2] < &cb5[3] && &cb5[3] < &cb5[4] && &cb5[4] < &cb5[5]);
     BOOST_TEST(*(cb5.linearize() + 1) == 11);
     BOOST_TEST(*(cb5.linearize() + 2) == 12);
     BOOST_TEST(*(cb5.linearize() + 3) == 13);
@@ -540,10 +595,7 @@ void linearize_test() {
     BOOST_TEST(*(cb5.linearize() + 5) == 15);
     BOOST_TEST(*cb6.linearize() == 1);
     BOOST_TEST(cb6.is_linearized());
-    BOOST_TEST(&cb6[0] < &cb6[1]
-        && &cb6[1] < &cb6[2]
-        && &cb6[2] < &cb6[3]
-        && &cb6[3] < &cb6[4]);
+    BOOST_TEST(&cb6[0] < &cb6[1] && &cb6[1] < &cb6[2] && &cb6[2] < &cb6[3] && &cb6[3] < &cb6[4]);
     BOOST_TEST(*(cb6.linearize() + 1) == 2);
     BOOST_TEST(*(cb6.linearize() + 2) == 3);
     BOOST_TEST(*(cb6.linearize() + 3) == 4);
@@ -1256,7 +1308,7 @@ void insert_range_test() {
     cb3.insert(cb3.end(), v.end(), v.end());
     CB_CONTAINER<MyInteger> cb4(5);
     cb4.insert(cb4.end(), v.begin(), v.begin() + 1);
-    MyInteger array[] = { 5, 6, 7, 8, 9 };
+    MyInteger array[] = {5, 6, 7, 8, 9};
     CB_CONTAINER<MyInteger> cb5(6);
     cb5.push_back(1);
     cb5.push_back(2);
@@ -1489,7 +1541,7 @@ void rinsert_n_test() {
     cb4.push_back(2);
     cb4.push_back(3);
     cb4.rinsert(cb4.begin() + 1, 2, 10);
-    MyInteger array[] = { 5, 6, 7, 8, 9 };
+    MyInteger array[] = {5, 6, 7, 8, 9};
     CB_CONTAINER<MyInteger> cb5(6);
     cb5.push_back(1);
     cb5.push_back(2);
@@ -2097,7 +2149,7 @@ void move_container_on_cpp11() {
     cb1.push_back(4);
     cb1.push_back(5);
     cb1.push_back(6);
-    
+
     // Checking move constructor
     CB_CONTAINER<MyInteger> cb2(static_cast<CB_CONTAINER<MyInteger>&& >(cb1));
     CB_CONTAINER<MyInteger>::iterator it2 = cb2.begin() + 1;
@@ -2121,19 +2173,17 @@ void move_container_on_cpp11() {
 }
 
 
-struct noncopyable_movable_except_t
-{
+struct noncopyable_movable_except_t {
 private:
     BOOST_MOVABLE_BUT_NOT_COPYABLE(noncopyable_movable_except_t)
     bool is_moved_;
     int value_;
+
 public:
     static int next_value;
 
-    explicit noncopyable_movable_except_t()
-        : is_moved_(false)
-        , value_(next_value ++)
-    {}
+    explicit noncopyable_movable_except_t() : is_moved_(false), value_(next_value++) {
+    }
 
     noncopyable_movable_except_t(BOOST_RV_REF(noncopyable_movable_except_t) x) {
         is_moved_ = x.is_moved_;
@@ -2156,22 +2206,23 @@ public:
         return value_;
     }
 
-    void reinit() { is_moved_ = false; value_ = next_value ++; }
+    void reinit() {
+        is_moved_ = false;
+        value_ = next_value++;
+    }
 };
 
-struct noncopyable_movable_noexcept_t
-{
+struct noncopyable_movable_noexcept_t {
 private:
     BOOST_MOVABLE_BUT_NOT_COPYABLE(noncopyable_movable_noexcept_t)
     bool is_moved_;
     int value_;
+
 public:
     static int next_value;
 
-    explicit noncopyable_movable_noexcept_t()
-        : is_moved_(false)
-        , value_(next_value ++)
-    {}
+    explicit noncopyable_movable_noexcept_t() : is_moved_(false), value_(next_value++) {
+    }
 
     noncopyable_movable_noexcept_t(BOOST_RV_REF(noncopyable_movable_noexcept_t) x) BOOST_NOEXCEPT {
         is_moved_ = x.is_moved_;
@@ -2194,16 +2245,17 @@ public:
         return value_;
     }
 
-    void reinit() { is_moved_ = false; value_ = next_value ++; }
+    void reinit() {
+        is_moved_ = false;
+        value_ = next_value++;
+    }
 };
 
 #if defined(BOOST_NO_CXX11_NOEXCEPT) || !defined(BOOST_IS_NOTHROW_MOVE_CONSTRUCT)
 namespace boost {
-    template <>
-    struct is_nothrow_move_constructible<noncopyable_movable_noexcept_t>
-        : boost::true_type 
-    {};
-} 
+template <>
+struct is_nothrow_move_constructible<noncopyable_movable_noexcept_t> : boost::true_type {};
+}
 #endif
 
 int noncopyable_movable_noexcept_t::next_value = 1;
@@ -2261,7 +2313,7 @@ void move_container_values_impl() {
     BOOST_TEST(cb1.front().value() == 8);
     BOOST_TEST(cb1.size() == 8);
 
-    
+
     BOOST_TEST(cb1[0].value() == 8);
     BOOST_TEST(cb1[1].value() == 7);
     BOOST_TEST(cb1[2].value() == 6);
@@ -2288,7 +2340,7 @@ void move_container_values_impl() {
     BOOST_TEST(!cb1[5].is_moved());
     BOOST_TEST(!cb1[6].is_moved());
     BOOST_TEST(!cb1[7].is_moved());
-    
+
     cb1.linearize();
     BOOST_TEST(!cb1[0].is_moved());
     BOOST_TEST(!cb1[1].is_moved());
@@ -2426,7 +2478,7 @@ void check_containers_exception_specifications() {
 #ifndef BOOST_NO_CXX11_NOEXCEPT
 #ifndef BOOST_CLANG
     // Clang has an error in __has_nothrow_constructor implementation:
-    // http://llvm.org/bugs/show_bug.cgi?id=16627 
+    // http://llvm.org/bugs/show_bug.cgi?id=16627
     BOOST_TEST(boost::has_nothrow_constructor<CB_CONTAINER<int> >::value);
 #endif
 
@@ -2442,8 +2494,7 @@ void check_containers_exception_specifications() {
 }
 
 // add common tests into a test suite
-void run_common_tests()
-{
+void run_common_tests() {
     basic_test();
     constructor_and_element_access_test();
     size_test();
@@ -2494,4 +2545,3 @@ void run_common_tests()
     cxx11_allocator_test();
 #endif
 }
-

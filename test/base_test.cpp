@@ -93,9 +93,9 @@ void iterator_decrement_test() {
 
     circular_buffer<MyInteger> cb(10, 1);
     cb.push_back(2);
-    circular_buffer<MyInteger>::iterator it1= cb.end();
-    circular_buffer<MyInteger>::iterator it2= cb.end() - 5;
-    circular_buffer<MyInteger>::iterator it3= cb.end() - 9;
+    circular_buffer<MyInteger>::iterator it1 = cb.end();
+    circular_buffer<MyInteger>::iterator it2 = cb.end() - 5;
+    circular_buffer<MyInteger>::iterator it3 = cb.end() - 9;
     --it1;
     it2--;
     --it3;
@@ -247,7 +247,8 @@ void iterator_invalidation_test() {
     cb.push_back(2);
     cb.push_back(3);
     int i = 0;
-    for (it2 = cb.begin(); it2 != it1; it2++, i++);
+    for (it2 = cb.begin(); it2 != it1; it2++, i++)
+        ;
     BOOST_TEST(i == 3);
 
     circular_buffer<MyInteger> cb1(10, 0);
@@ -750,7 +751,7 @@ void move_container_values_except() {
 
 template <class T>
 void move_container_values_resetting_impl() {
-    typedef T noncopyable_movable_test_t;    
+    typedef T noncopyable_movable_test_t;
     CB_CONTAINER<noncopyable_movable_test_t> cb1(1);
     noncopyable_movable_test_t var;
     cb1.push_back();
@@ -783,7 +784,7 @@ void move_container_values_resetting_impl() {
 
 
     cb1.insert(cb1.begin());
-    // If the circular_buffer is full and the pos points to begin(), 
+    // If the circular_buffer is full and the pos points to begin(),
     // then the item will not be inserted.
     BOOST_TEST(cb1.front().is_moved());
     BOOST_TEST(cb1.size() == 1);
@@ -791,7 +792,7 @@ void move_container_values_resetting_impl() {
     BOOST_TEST(cb1.back().is_moved());
 
     cb1.insert(cb1.begin(), boost::move(var));
-    // If the circular_buffer is full and the pos points to begin(), 
+    // If the circular_buffer is full and the pos points to begin(),
     // then the item will not be inserted.
     BOOST_TEST(cb1.front().is_moved());
     BOOST_TEST(cb1.size() == 1);
@@ -810,7 +811,7 @@ void move_container_values_resetting_impl() {
     BOOST_TEST(cb1.size() == 1);
     var = boost::move(cb1.back());
     BOOST_TEST(cb1.back().is_moved());
-    
+
     cb1.rinsert(cb1.end());
     BOOST_TEST(cb1.back().is_moved());
     BOOST_TEST(cb1.size() == 1);
@@ -845,8 +846,7 @@ void move_container_values_resetting_noexcept() {
 }
 
 // test main
-int main()
-{
+int main() {
     run_common_tests();
     iterator_constructor_and_assign_test();
     iterator_reference_test();

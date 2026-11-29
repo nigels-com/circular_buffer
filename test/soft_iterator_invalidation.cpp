@@ -31,7 +31,7 @@ void validity_example_test() {
 
 void validity_insert_test() {
 
-    int array[] = { 1, 2, 3 };
+    int array[] = {1, 2, 3};
 
     // memory placement: { 1, 2, 3 }
     // circular buffer:  { 1, 2, 3 }
@@ -220,7 +220,7 @@ void validity_insert_range_test() {
 
 void validity_rinsert_test() {
 
-    int array[] = { 1, 2, 3 };
+    int array[] = {1, 2, 3};
 
     // memory placement: { 1, 2, 3 }
     // circular buffer:  { 1, 2, 3 }
@@ -719,8 +719,7 @@ void validity_pop_front_test() {
 }
 
 // test main
-int main()
-{
+int main() {
     validity_example_test();
     validity_insert_test();
     validity_insert_n_test();

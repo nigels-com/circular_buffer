@@ -10,7 +10,7 @@
 #define BOOST_CIRCULAR_BUFFER_TEST_HPP
 
 #if defined(_MSC_VER) && _MSC_VER >= 1200
-    #pragma once
+#pragma once
 #endif
 
 #define BOOST_CB_TEST
@@ -21,7 +21,7 @@
 #include <numeric>
 #include <vector>
 #if !defined(BOOST_NO_EXCEPTIONS)
-    #include <exception>
+#include <exception>
 #endif
 
 // Integer (substitute for int) - more appropriate for testing
@@ -40,12 +40,21 @@ private:
             }
         }
     }
+
 public:
-    MyInteger() : m_pValue(new int(0)) { check_exception(); }
-    MyInteger(int i) : m_pValue(new int(i)) { check_exception(); }
-    MyInteger(const MyInteger& src) : m_pValue(new int(src)) { check_exception(); }
-    ~MyInteger() { delete m_pValue; }
-    MyInteger& operator = (const MyInteger& src) {
+    MyInteger() : m_pValue(new int(0)) {
+        check_exception();
+    }
+    MyInteger(int i) : m_pValue(new int(i)) {
+        check_exception();
+    }
+    MyInteger(const MyInteger& src) : m_pValue(new int(src)) {
+        check_exception();
+    }
+    ~MyInteger() {
+        delete m_pValue;
+    }
+    MyInteger& operator=(const MyInteger& src) {
         if (this == &src)
             return *this;
         check_exception();
@@ -53,51 +62,72 @@ public:
         m_pValue = new int(src);
         return *this;
     }
-    operator int () const { return *m_pValue; }
-    static void set_exception_trigger(int n) { ms_exception_trigger = n; }
+    operator int() const {
+        return *m_pValue;
+    }
+    static void set_exception_trigger(int n) {
+        ms_exception_trigger = n;
+    }
 };
 
 // default constructible class
-class MyDefaultConstructible
-{
+class MyDefaultConstructible {
 public:
-    MyDefaultConstructible() : m_n(1) {}
-    MyDefaultConstructible(int n) : m_n(n) {}
+    MyDefaultConstructible() : m_n(1) {
+    }
+    MyDefaultConstructible(int n) : m_n(n) {
+    }
     int m_n;
 };
 
 // class counting instances of self
 class InstanceCounter {
 public:
-    InstanceCounter() { increment(); }
-    InstanceCounter(const InstanceCounter& y) { y.increment(); }
+    InstanceCounter() {
+        increment();
+    }
+    InstanceCounter(const InstanceCounter& y) {
+        y.increment();
+    }
     InstanceCounter& operator=(const InstanceCounter& y) {
         decrement();
         y.increment();
         return *this;
     }
-    ~InstanceCounter() { decrement(); }
-    static int count() { return ms_count; }
+    ~InstanceCounter() {
+        decrement();
+    }
+    static int count() {
+        return ms_count;
+    }
+
 private:
-    void increment() const { ++ms_count; }
-    void decrement() const { --ms_count; }
+    void increment() const {
+        ++ms_count;
+    }
+    void decrement() const {
+        --ms_count;
+    }
     static int ms_count;
 };
 
 // dummy class suitable for iterator referencing test
 class Dummy {
 public:
-    enum DummyEnum {
-        eVar,
-        eFnc,
-        eConst,
-        eVirtual
-    };
-    Dummy() : m_n(eVar) {}
-    virtual ~Dummy() {}
-    DummyEnum fnc() { return eFnc; }
-    DummyEnum const_fnc() const { return eConst; }
-    virtual DummyEnum virtual_fnc() { return eVirtual; }
+    enum DummyEnum { eVar, eFnc, eConst, eVirtual };
+    Dummy() : m_n(eVar) {
+    }
+    virtual ~Dummy() {
+    }
+    DummyEnum fnc() {
+        return eFnc;
+    }
+    DummyEnum const_fnc() const {
+        return eConst;
+    }
+    virtual DummyEnum virtual_fnc() {
+        return eVirtual;
+    }
     DummyEnum m_n;
 };
 
@@ -110,23 +140,33 @@ struct MyInputIterator {
     typedef int& reference;
     typedef size_t size_type;
     typedef ptrdiff_t difference_type;
-    explicit MyInputIterator(const vector_iterator& it) : m_it(it) {}
+    explicit MyInputIterator(const vector_iterator& it) : m_it(it) {
+    }
 
     // Default assignment operator
 
-    reference operator * () const { return *m_it; }
-    pointer operator -> () const { return &(operator*()); }
-    MyInputIterator& operator ++ () {
+    reference operator*() const {
+        return *m_it;
+    }
+    pointer operator->() const {
+        return &(operator*());
+    }
+    MyInputIterator& operator++() {
         ++m_it;
         return *this;
     }
-    MyInputIterator operator ++ (int) {
+    MyInputIterator operator++(int) {
         MyInputIterator tmp = *this;
         ++*this;
         return tmp;
     }
-    bool operator == (const MyInputIterator& it) const { return m_it == it.m_it; }
-    bool operator != (const MyInputIterator& it) const { return m_it != it.m_it; }
+    bool operator==(const MyInputIterator& it) const {
+        return m_it == it.m_it;
+    }
+    bool operator!=(const MyInputIterator& it) const {
+        return m_it != it.m_it;
+    }
+
 private:
     vector_iterator m_it;
 };
@@ -136,8 +176,12 @@ private:
 inline std::input_iterator_tag iterator_category(const MyInputIterator&) {
     return std::input_iterator_tag();
 }
-inline int* value_type(const MyInputIterator&) { return 0; }
-inline ptrdiff_t* distance_type(const MyInputIterator&) { return 0; }
+inline int* value_type(const MyInputIterator&) {
+    return 0;
+}
+inline ptrdiff_t* distance_type(const MyInputIterator&) {
+    return 0;
+}
 
 #endif // #if defined(BOOST_NO_TEMPLATE_PARTIAL_SPECIALIZATION) && !defined(BOOST_MSVC_STD_ITERATOR)
 

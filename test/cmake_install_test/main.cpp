@@ -4,8 +4,7 @@
 
 #include <boost/circular_buffer.hpp>
 
-int main()
-{
+int main() {
     boost::circular_buffer<int> cb;
-    return cb.empty()? 0: 1;
+    return cb.empty() ? 0 : 1;
 }
