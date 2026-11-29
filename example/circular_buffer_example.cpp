@@ -13,8 +13,7 @@
 
 //] [/circular_buffer_example_1]
 
- int main()
- {
+int main() {
 
 //[circular_buffer_example_2
     // Create a circular buffer with a capacity for 3 integers.
@@ -49,7 +48,7 @@
 
 //] [/circular_buffer_example_2]
     return 0;
- }
+}
 
  /*
 
@@ -60,4 +59,3 @@ There is no output from this example.
 //] [/circular_buffer_example_output]
 
  */
-

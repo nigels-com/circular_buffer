@@ -19,19 +19,19 @@
 #include <string>
 #include <iostream>
 
-const unsigned long QUEUE_SIZE     = 1000L;
+const unsigned long QUEUE_SIZE = 1000L;
 const unsigned long TOTAL_ELEMENTS = QUEUE_SIZE * 1000L;
 
 template <class T>
 class bounded_buffer {
 public:
-
     typedef boost::circular_buffer<T> container_type;
     typedef typename container_type::size_type size_type;
     typedef typename container_type::value_type value_type;
     typedef typename boost::call_traits<value_type>::param_type param_type;
 
-    explicit bounded_buffer(size_type capacity) : m_unread(0), m_container(capacity) {}
+    explicit bounded_buffer(size_type capacity) : m_unread(0), m_container(capacity) {
+    }
 
     void push_front(param_type item) {
         boost::mutex::scoped_lock lock(m_mutex);
@@ -52,10 +52,14 @@ public:
 
 private:
     bounded_buffer(const bounded_buffer&);              // Disabled copy constructor
-    bounded_buffer& operator = (const bounded_buffer&); // Disabled assign operator
+    bounded_buffer& operator=(const bounded_buffer&); // Disabled assign operator
 
-    bool is_not_empty() const { return m_unread > 0; }
-    bool is_not_full() const { return m_unread < m_container.capacity(); }
+    bool is_not_empty() const {
+        return m_unread > 0;
+    }
+    bool is_not_full() const {
+        return m_unread < m_container.capacity();
+    }
 
     size_type m_unread;
     container_type m_container;
@@ -67,13 +71,13 @@ private:
 template <class T>
 class bounded_buffer_space_optimized {
 public:
-
     typedef boost::circular_buffer_space_optimized<T> container_type;
     typedef typename container_type::size_type size_type;
     typedef typename container_type::value_type value_type;
     typedef typename boost::call_traits<value_type>::param_type param_type;
 
-    explicit bounded_buffer_space_optimized(size_type capacity) : m_container(capacity) {}
+    explicit bounded_buffer_space_optimized(size_type capacity) : m_container(capacity) {
+    }
 
     void push_front(param_type item) {
         boost::mutex::scoped_lock lock(m_mutex);
@@ -93,12 +97,15 @@ public:
     }
 
 private:
-
     bounded_buffer_space_optimized(const bounded_buffer_space_optimized&);              // Disabled copy constructor
-    bounded_buffer_space_optimized& operator = (const bounded_buffer_space_optimized&); // Disabled assign operator
+    bounded_buffer_space_optimized& operator=(const bounded_buffer_space_optimized&); // Disabled assign operator
 
-    bool is_not_empty() const { return m_container.size() > 0; }
-    bool is_not_full() const { return m_container.size() < m_container.capacity(); }
+    bool is_not_empty() const {
+        return m_container.size() > 0;
+    }
+    bool is_not_full() const {
+        return m_container.size() < m_container.capacity();
+    }
 
     container_type m_container;
     boost::mutex m_mutex;
@@ -109,13 +116,13 @@ private:
 template <class T>
 class bounded_buffer_deque_based {
 public:
-
     typedef std::deque<T> container_type;
     typedef typename container_type::size_type size_type;
     typedef typename container_type::value_type value_type;
     typedef typename boost::call_traits<value_type>::param_type param_type;
 
-    explicit bounded_buffer_deque_based(size_type capacity) : m_capacity(capacity) {}
+    explicit bounded_buffer_deque_based(size_type capacity) : m_capacity(capacity) {
+    }
 
     void push_front(param_type item) {
         boost::mutex::scoped_lock lock(m_mutex);
@@ -135,12 +142,15 @@ public:
     }
 
 private:
-
     bounded_buffer_deque_based(const bounded_buffer_deque_based&);              // Disabled copy constructor
-    bounded_buffer_deque_based& operator = (const bounded_buffer_deque_based&); // Disabled assign operator
+    bounded_buffer_deque_based& operator=(const bounded_buffer_deque_based&); // Disabled assign operator
 
-    bool is_not_empty() const { return m_container.size() > 0; }
-    bool is_not_full() const { return m_container.size() < m_capacity; }
+    bool is_not_empty() const {
+        return m_container.size() > 0;
+    }
+    bool is_not_full() const {
+        return m_container.size() < m_capacity;
+    }
 
     const size_type m_capacity;
     container_type m_container;
@@ -152,13 +162,13 @@ private:
 template <class T>
 class bounded_buffer_list_based {
 public:
-
     typedef std::list<T> container_type;
     typedef typename container_type::size_type size_type;
     typedef typename container_type::value_type value_type;
     typedef typename boost::call_traits<value_type>::param_type param_type;
 
-    explicit bounded_buffer_list_based(size_type capacity) : m_capacity(capacity) {}
+    explicit bounded_buffer_list_based(size_type capacity) : m_capacity(capacity) {
+    }
 
     void push_front(param_type item) {
         boost::mutex::scoped_lock lock(m_mutex);
@@ -178,12 +188,15 @@ public:
     }
 
 private:
-
     bounded_buffer_list_based(const bounded_buffer_list_based&);              // Disabled copy constructor
-    bounded_buffer_list_based& operator = (const bounded_buffer_list_based&); // Disabled assign operator
+    bounded_buffer_list_based& operator=(const bounded_buffer_list_based&); // Disabled assign operator
 
-    bool is_not_empty() const { return m_container.size() > 0; }
-    bool is_not_full() const { return m_container.size() < m_capacity; }
+    bool is_not_empty() const {
+        return m_container.size() > 0;
+    }
+    bool is_not_full() const {
+        return m_container.size() < m_capacity;
+    }
 
     const size_type m_capacity;
     container_type m_container;
@@ -192,7 +205,7 @@ private:
     boost::condition m_not_full;
 };
 
-template<class Buffer>
+template <class Buffer>
 class Consumer {
 
     typedef typename Buffer::value_type value_type;
@@ -200,7 +213,8 @@ class Consumer {
     value_type m_item;
 
 public:
-    Consumer(Buffer* buffer) : m_container(buffer) {}
+    Consumer(Buffer* buffer) : m_container(buffer) {
+    }
 
     void operator()() {
         for (unsigned long i = 0L; i < TOTAL_ELEMENTS; ++i) {
@@ -209,14 +223,15 @@ public:
     }
 };
 
-template<class Buffer>
+template <class Buffer>
 class Producer {
 
     typedef typename Buffer::value_type value_type;
     Buffer* m_container;
 
 public:
-    Producer(Buffer* buffer) : m_container(buffer) {}
+    Producer(Buffer* buffer) : m_container(buffer) {
+    }
 
     void operator()() {
         for (unsigned long i = 0L; i < TOTAL_ELEMENTS; ++i) {
@@ -225,7 +240,7 @@ public:
     }
 };
 
-template<class Buffer>
+template <class Buffer>
 void fifo_test(Buffer* buffer) {
 
     // Start of measurement

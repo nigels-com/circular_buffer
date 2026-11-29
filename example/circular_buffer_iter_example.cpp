@@ -17,24 +17,23 @@
 #include <boost/assert.hpp>
 #include <assert.h>
 
-int main(int /*argc*/, char* /*argv*/[])
-{
+int main(int /*argc*/, char* /*argv*/[]) {
 
-  boost::circular_buffer<int> cb(3);
+    boost::circular_buffer<int> cb(3);
 
-  cb.push_back(1);
-  cb.push_back(2);
-  cb.push_back(3);
+    cb.push_back(1);
+    cb.push_back(2);
+    cb.push_back(3);
 
-  boost::circular_buffer<int>::iterator it = cb.begin();
+    boost::circular_buffer<int>::iterator it = cb.begin();
 
-  assert(*it == 1);
+    assert(*it == 1);
 
-  cb.push_back(4);
+    cb.push_back(4);
 
-  assert(*it == 4); // The iterator still points to the initialized memory.
+    assert(*it == 4); // The iterator still points to the initialized memory.
 
-  return 0;
+    return 0;
 }
 
 //] [/circular_buffer_iter_example_1]
