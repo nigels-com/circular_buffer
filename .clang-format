@@ -1,0 +1,37 @@
+# clang-format 21 config approximating Boost.CircularBuffer's existing style.
+# Intended for formatting changed lines only (git clang-format), not for
+# reformatting the whole repository.
+BasedOnStyle: LLVM
+Standard: c++03                    # keep "> >" in nested templates (C++03 support)
+IndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4           # public:/private: at column 0
+ReflowComments: Never              # leave the hand-formatted Doxygen blocks alone
+NamespaceIndentation: None
+FixNamespaceComments: false
+SortIncludes: Never
+PointerAlignment: Left             # T* p
+SpaceAfterTemplateKeyword: true    # template <class T>
+SpacesInAngles: Leave
+BreakTemplateDeclarations: Leave
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AlignAfterOpenBracket: DontAlign   # continuation lines indented by 4, not aligned to "("
+ContinuationIndentWidth: 4
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 0   # ": m_a(a), m_b(b)" at the same indent as the declaration
+PackConstructorInitializers: BinPack
+AlignTrailingComments:
+  Kind: Leave
+KeepEmptyLines:
+  AtStartOfBlock: true
+  AtStartOfFile: true
+MaxEmptyLinesToKeep: 2
+IndentPPDirectives: None
+Macros:                            # let clang-format see through Boost's exception macros
+  - BOOST_TRY=try
+  - BOOST_CATCH(x)=catch(x)
+  - BOOST_CATCH_END=
+  - BOOST_RETHROW=throw;
