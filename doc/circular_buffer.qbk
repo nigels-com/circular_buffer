@@ -480,6 +480,10 @@ Pull requests are welcome at [@https://github.com/boostorg/circular_buffer boost
   `item` refers to an element of the same container, as `std::vector` does. Previously the elements were
   moved, or the storage reallocated, before `item` was read, so a neighbouring value was inserted or freed
   memory was read.
+* When the storage is reallocated, an element that cannot be copied is now moved even if its move
+  constructor may throw, as `std::move_if_noexcept` does. Previously such move-only types did not compile
+  with `set_capacity`, `rset_capacity` or a growing `circular_buffer_space_optimized`. If such a move
+  throws, the operation gives the basic exception guarantee rather than the strong one.
 
 [h4 Boost 1.91]
 

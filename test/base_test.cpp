@@ -840,6 +840,73 @@ void move_container_values_resetting_except() {
     move_container_values_resetting_impl<noncopyable_movable_except_t>();
 }
 
+// A move-only type whose move constructor may throw, and which counts its live instances.
+struct throwing_move_only_t
+{
+private:
+    BOOST_MOVABLE_BUT_NOT_COPYABLE(throwing_move_only_t)
+public:
+    static int live;
+    static int throw_on_move; // throw on this move construction (counting from 1), or never if 0
+    int value;
+
+    explicit throwing_move_only_t(int v = 0) : value(v) { ++live; }
+
+    throwing_move_only_t(BOOST_RV_REF(throwing_move_only_t) x) : value(x.value) {
+        if (throw_on_move > 0 && --throw_on_move == 0) {
+#if !defined(BOOST_NO_EXCEPTIONS)
+            throw std::exception();
+#endif
+        }
+        ++live;
+    }
+
+    throwing_move_only_t& operator=(BOOST_RV_REF(throwing_move_only_t) x) {
+        value = x.value;
+        return *this;
+    }
+
+    ~throwing_move_only_t() { --live; }
+};
+
+int throwing_move_only_t::live = 0;
+int throwing_move_only_t::throw_on_move = 0;
+
+// If a move throws part-way through a reallocation, the elements already moved into the new storage are
+// destroyed, and the buffer keeps its old storage and size (the basic guarantee).
+void move_only_throwing_reallocate_test() {
+#if !defined(BOOST_NO_EXCEPTIONS)
+    throwing_move_only_t::live = 0;
+    {
+        circular_buffer<throwing_move_only_t> cb3(4);
+        for (int i = 0; i < 4; ++i) {
+            throwing_move_only_t item(i);
+            cb3.push_back(boost::move(item));
+        }
+        BOOST_TEST_EQ(throwing_move_only_t::live, 4);
+
+        throwing_move_only_t::throw_on_move = 3;
+        bool thrown = false;
+        try {
+            cb3.set_capacity(8);
+        } catch (const std::exception&) {
+            thrown = true;
+        }
+        throwing_move_only_t::throw_on_move = 0;
+        BOOST_TEST(thrown);
+        BOOST_TEST_EQ(cb3.size(), 4u);
+        BOOST_TEST_EQ(cb3.capacity(), 4u);
+        BOOST_TEST_EQ(throwing_move_only_t::live, 4);
+
+        cb3.set_capacity(8);
+        BOOST_TEST_EQ(cb3.capacity(), 8u);
+        for (int i = 0; i < 4; ++i)
+            BOOST_TEST_EQ(cb3[i].value, i);
+    }
+    BOOST_TEST_EQ(throwing_move_only_t::live, 0);
+#endif
+}
+
 void move_container_values_resetting_noexcept() {
     move_container_values_resetting_impl<noncopyable_movable_noexcept_t>();
 }
@@ -862,5 +929,6 @@ int main()
     move_container_values_except();
     move_container_values_resetting_except();
     move_container_values_resetting_noexcept();
+    move_only_throwing_reallocate_test();
     return boost::report_errors();
 }

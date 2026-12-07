@@ -274,7 +274,7 @@ public:
         return static_cast<T*>(::operator new(n * sizeof(T)));
     }
 
-    void deallocate(T * p, std::size_t n) {
+    void deallocate(T * p, std::size_t /* n */) {
         ::operator delete( p );
     }
 };
@@ -2422,6 +2422,45 @@ void move_container_values_noexcept() {
     BOOST_TEST(cb1[0].value() == 2);
 }
 
+// A move-only type whose move constructor is not noexcept is moved when the storage is reallocated,
+// as std::move_if_noexcept would, because it cannot be copied.
+void move_container_values_except_reallocate() {
+    typedef noncopyable_movable_except_t noncopyable_movable_test_t;
+    noncopyable_movable_test_t::next_value = 1;
+    CB_CONTAINER<noncopyable_movable_test_t> cb1(4);
+    for (int i = 0; i < 4; ++i)
+        cb1.push_back();
+
+    cb1.set_capacity(8);
+    BOOST_TEST_EQ(cb1.size(), 4u);
+    for (int i = 0; i < 4; ++i) {
+        BOOST_TEST(!cb1[i].is_moved());
+        BOOST_TEST_EQ(cb1[i].value(), i + 1);
+    }
+
+    cb1.rset_capacity(16);
+    for (int i = 0; i < 4; ++i)
+        BOOST_TEST_EQ(cb1[i].value(), i + 1);
+
+    cb1.set_capacity(3);
+    BOOST_TEST_EQ(cb1.size(), 3u);
+    BOOST_TEST_EQ(cb1[2].value(), 3);
+
+    cb1.rset_capacity(2);
+    BOOST_TEST_EQ(cb1.size(), 2u);
+    BOOST_TEST_EQ(cb1[0].value(), 2);
+    BOOST_TEST_EQ(cb1[1].value(), 3);
+
+    // Growing one element at a time reallocates repeatedly in circular_buffer_space_optimized.
+    CB_CONTAINER<noncopyable_movable_test_t> cb2(64);
+    for (int i = 0; i < 64; ++i)
+        cb2.push_back();
+    BOOST_TEST_EQ(cb2.size(), 64u);
+    BOOST_TEST_EQ(cb2[63].value(), 68);
+    BOOST_TEST(!cb2[0].is_moved());
+
+}
+
 void check_containers_exception_specifications() {
 #ifndef BOOST_NO_CXX11_NOEXCEPT
 #ifndef BOOST_CLANG
@@ -2554,9 +2593,9 @@ void run_common_tests()
     rotate_test();
     move_container_on_cpp11();
     move_container_values_noexcept();
+    move_container_values_except_reallocate();
     check_containers_exception_specifications();
 #if !defined(BOOST_NO_CXX11_ALLOCATOR)
     cxx11_allocator_test();
 #endif
 }
-

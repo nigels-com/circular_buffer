@@ -20,7 +20,6 @@
 #include <boost/core/allocator_access.hpp>
 #include <boost/core/pointer_traits.hpp>
 #include <boost/move/move.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/core/no_exceptions_support.hpp>
 #include <iterator>
 
@@ -438,28 +437,25 @@ inline ForwardIterator uninitialized_copy(InputIterator first, InputIterator las
     return dest;
 }
 
-template<class InputIterator, class ForwardIterator, class Alloc>
-ForwardIterator uninitialized_move_if_noexcept_impl(InputIterator first, InputIterator last, ForwardIterator dest, Alloc& a,
-    true_type) {
-    for (; first != last; ++first, ++dest)
-        boost::allocator_construct(a, boost::to_address(dest), boost::move(*first));
-    return dest;
-}
-
-template<class InputIterator, class ForwardIterator, class Alloc>
-ForwardIterator uninitialized_move_if_noexcept_impl(InputIterator first, InputIterator last, ForwardIterator dest, Alloc& a,
-    false_type) {
-    return uninitialized_copy(first, last, dest, a);
-}
-
 /*!
     \fn ForwardIterator uninitialized_move_if_noexcept(InputIterator first, InputIterator last, ForwardIterator dest)
-    \brief Equivalent of <code>std::uninitialized_copy</code> but with explicit specification of value type and moves elements if they have noexcept move constructors.
+    \brief Equivalent of <code>std::uninitialized_copy</code> but with explicit specification of value type, and
+           moving each element as <code>boost::move_if_noexcept</code> does: if its move constructor does not throw,
+           or if it cannot be copied.
 */
 template<class InputIterator, class ForwardIterator, class Alloc>
 ForwardIterator uninitialized_move_if_noexcept(InputIterator first, InputIterator last, ForwardIterator dest, Alloc& a) {
-    typedef typename boost::is_nothrow_move_constructible<typename Alloc::value_type>::type tag_t;
-    return uninitialized_move_if_noexcept_impl(first, last, dest, a, tag_t());
+    ForwardIterator next = dest;
+    BOOST_TRY {
+        for (; first != last; ++first, ++dest)
+            boost::allocator_construct(a, boost::to_address(dest), boost::move_if_noexcept(*first));
+    } BOOST_CATCH(...) {
+        for (; next != dest; ++next)
+            boost::allocator_destroy(a, boost::to_address(next));
+        BOOST_RETHROW
+    }
+    BOOST_CATCH_END
+    return dest;
 }
 
 /*!
